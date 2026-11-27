@@ -23,7 +23,7 @@ export default function ForCreatorsPage() {
             <p className="lede">When we invite you to a campaign, or open applications, review the brief and respond from your creator account.</p>
           </div>
           <div className="intro-action">
-            <Link className="join" href="/signup">Get started →</Link>
+            <Link className="join" href="/talent-management#apply">Apply now →</Link>
             <small>New to Kynx? Create a creator account to apply for campaigns.</small>
           </div>
         </section>

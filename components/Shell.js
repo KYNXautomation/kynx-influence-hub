@@ -10,6 +10,8 @@ import { creators } from "../lib/model";
 import { allows, navFor, roleById, roles } from "../lib/roles";
 import { ThemeToggle } from "./ThemeToggle";
 import { talentManagers } from "../lib/talents";
+import { StaffGate } from "./StaffGate";
+import { signOut, useGoogleUser } from "../lib/googleAuth";
 
 const specialists = ["Annie", "Nisha", "Daneca"];
 
@@ -17,6 +19,7 @@ export function Shell({ children }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
   const { role, setRole, creator, creatorId, setCreatorId, specialist, setSpecialist, talentManager, setTalentManager } = useRole();
+  const { user } = useGoogleUser();
   const current = roleById(role);
   const links = navFor(role);
   const allowed = allows(role, pathname);
@@ -32,6 +35,7 @@ export function Shell({ children }) {
   }
 
   return (
+    <StaffGate>
     <div className="shell">
       <aside className="side">
         <Wordmark />
@@ -81,6 +85,12 @@ export function Shell({ children }) {
               </select>
             </label>
           ) : null}
+          {user ? (
+            <p className="signed-in">
+              <small>{user.email}</small>
+              <button className="text-link" type="button" onClick={() => { signOut(); router.push("/"); }}>Sign out</button>
+            </p>
+          ) : null}
           <div className="profile-card">
             <Avatar name={profileName} />
             <span>
@@ -99,5 +109,6 @@ export function Shell({ children }) {
         )}
       </main>
     </div>
+    </StaffGate>
   );
 }

@@ -43,8 +43,8 @@ export function PublicFrame({ children, gate = false }) {
         <div className="public-actions">
           {gate ? null : (
             <>
-              <Link href="/login">Log in</Link>
-              <Link className="join" href="/signup">Join as a creator</Link>
+              <Link href="/login">Staff log in</Link>
+              <Link className="join" href="/talent-management#apply">Join as a creator</Link>
             </>
           )}
         </div>

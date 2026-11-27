@@ -1,7 +1,12 @@
 "use client";
 
-import { AccessGate } from "../../components/AccessGate";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function SignupPage() {
-  return <AccessGate mode="signup" />;
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/talent-management#apply");
+  }, [router]);
+  return null;
 }

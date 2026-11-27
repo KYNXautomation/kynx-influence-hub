@@ -1515,3 +1515,11 @@ td { font-size: 14.5px; }
   .public-nav { order: 3; width: 100%; flex-wrap: wrap; gap: 10px 18px; }
 }
 @media (max-width: 640px) { .wordmark { font-size: 20px; } }
+
+/* Google sign-in (lib/googleAuth.js). */
+.google-button { display: grid; gap: 8px; justify-items: start; min-height: 44px; }
+.signed-in { display: grid; gap: 2px; margin: 0 0 10px; color: var(--side-muted); }
+.signed-in small { overflow-wrap: anywhere; }
+.signed-in .text-link { justify-self: start; padding: 0; background: none; border: 0; color: var(--side-text); font: inherit; font-size: 13px; cursor: pointer; }
+.chatbot-signin { display: grid; gap: 12px; padding: 16px; }
+.chatbot-signin p { margin: 0; font-size: 14px; color: var(--muted); }

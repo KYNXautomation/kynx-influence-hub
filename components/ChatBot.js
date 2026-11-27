@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { GoogleButton, useGoogleUser } from "../lib/googleAuth";
 
 // The n8n Chat Trigger production URL (n8n/kynx-chatbot.json). Empty hides the chat.
 export const chatUrl = "https://kynx.app.n8n.cloud/webhook/c7116de1-b42a-4a5f-bc30-d6f90a96b93d/chat";
@@ -35,6 +36,7 @@ export function ChatBot() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState(false);
+  const { user } = useGoogleUser();
   const log = useRef(null);
   const input = useRef(null);
 
@@ -57,7 +59,7 @@ export function ChatBot() {
   async function send(event, preset) {
     event.preventDefault();
     const text = (preset ?? draft).trim();
-    if (!text || busy) return;
+    if (!text || busy || !user) return;
     setDraft("");
     setMessages((list) => [...list, { from: "me", text }]);
     if (!chatUrl) {
@@ -69,7 +71,7 @@ export function ChatBot() {
       const response = await fetch(chatUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "sendMessage", sessionId: sessionId(), chatInput: text, metadata: { page: pathname } }),
+        body: JSON.stringify({ action: "sendMessage", sessionId: sessionId(), chatInput: text, metadata: { page: pathname, idToken: user.credential } }),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
@@ -96,7 +98,7 @@ export function ChatBot() {
               <p key={index} className={`chatbot-msg ${message.from}`}>{message.text}</p>
             ))}
             {busy ? <p className="chatbot-msg bot typing">Typing…</p> : null}
-            {messages.length === 1 && !busy ? (
+            {messages.length === 1 && !busy && user ? (
               <div className="chatbot-starters">
                 {starters.map((question) => (
                   <button key={question} type="button" onClick={(event) => send(event, question)}>{question}</button>
@@ -104,7 +106,7 @@ export function ChatBot() {
               </div>
             ) : null}
           </div>
-          <form onSubmit={send}>
+          {user ? <form onSubmit={send}>
             <textarea
               ref={input}
               rows={1}
@@ -119,7 +121,12 @@ export function ChatBot() {
               maxLength={1000}
             />
             <button type="submit" className="join" disabled={busy || !draft.trim()}>Send</button>
-          </form>
+          </form> : (
+            <div className="chatbot-signin">
+              <p>Sign in with Google to chat. Each account gets 10 messages a day.</p>
+              <GoogleButton text="continue_with" />
+            </div>
+          )}
         </section>
       ) : null}
       {!open && !seen ? <p className="chatbot-tooltip" aria-hidden="true">Hello 👋 do you have any questions?</p> : null}
