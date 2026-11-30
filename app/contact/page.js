@@ -21,8 +21,8 @@ export default function ContactPage() {
         </section>
       </main>
       <footer className="public-foot">
-        <Link className="wordmark" href="/">KYN<span>X.</span></Link>
-        <p>KYNX Influence Hub · Creator campaigns, made clear</p>
+        <Link className="wordmark" href="/">KYN<span>X</span> Influence Hub</Link>
+        <p>Creator campaigns, made clear</p>
         <Link href="/workspace">Explore the management demo</Link>
       </footer>
     </PublicFrame>

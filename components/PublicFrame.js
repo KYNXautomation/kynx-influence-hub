@@ -24,7 +24,7 @@ export function PublicFrame({ children, gate = false }) {
   return (
     <div className={gate ? "public gate" : "public"}>
       <header className="public-bar">
-        <Link className="wordmark" href="/" aria-label="Kynx home">KYN<span>X.</span></Link>
+        <Link className="wordmark" href="/" aria-label="KYNX Influence Hub home">KYN<span>X</span> Influence Hub</Link>
         {gate ? null : (
           <nav className="public-nav" aria-label="Main">
             {links.map(([first, second]) => Array.isArray(second) ? (
