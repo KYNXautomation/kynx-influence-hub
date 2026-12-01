@@ -6,8 +6,7 @@ import { Workspace } from "../../../components/Workspace";
 import { useLedger } from "../../../lib/useLedger";
 import { paymentStatuses, rowFromRecord, rowsFromPaste, sheetColumns, blankRow, usePaymentSheet } from "../../../lib/usePaymentSheet";
 import { formatPeso } from "../../../lib/format";
-
-const pics = ["Annie", "Nisha", "Daneca"];
+import { specialists } from "../../../lib/roles";
 
 function statusClass(status) {
   return `pay-status pay-${String(status || "Pending").toLowerCase().replace(/\s+/g, "-")}`;
@@ -23,7 +22,7 @@ function Cell({ column, row, onChange }) {
     return (
       <select className="sheet-input pic-select" value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">—</option>
-        {[...new Set([...pics, value].filter(Boolean))].map((name) => <option key={name}>{name}</option>)}
+        {[...new Set([...specialists, value].filter(Boolean))].map((name) => <option key={name}>{name}</option>)}
       </select>
     );
   }

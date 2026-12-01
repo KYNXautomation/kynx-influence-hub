@@ -1,26 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PublicFrame } from "./PublicFrame";
-import { GoogleButton, isStaff, signOut, useGoogleUser } from "../lib/googleAuth";
+import { useRole } from "./RoleProvider";
+import { GoogleButton, signOut } from "../lib/googleAuth";
 
 // Shows the workspace only to signed-in staff Google accounts.
 export function StaffGate({ children }) {
-  const { user, ready } = useGoogleUser();
-  const [staff, setStaff] = useState(null);
+  const { user, account } = useRole();
 
-  useEffect(() => {
-    let live = true;
-    setStaff(null);
-    if (user) isStaff(user.email).then((ok) => live && setStaff(ok));
-    return () => {
-      live = false;
-    };
-  }, [user]);
-
-  if (user && staff) return children;
-  if (!ready || (user && staff === null)) return null;
+  if (account) return children;
+  if (account === undefined) return null;
 
   return (
     <PublicFrame gate>

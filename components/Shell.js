@@ -7,27 +7,24 @@ import { Wordmark } from "./Wordmark";
 import { Avatar } from "./Avatar";
 import { useRole } from "./RoleProvider";
 import { creators } from "../lib/model";
-import { allows, navFor, roleById, roles } from "../lib/roles";
+import { allows, navFor, roleById, roles, specialists } from "../lib/roles";
 import { ThemeToggle } from "./ThemeToggle";
 import { talentManagers } from "../lib/talents";
 import { StaffGate } from "./StaffGate";
-import { signOut, useGoogleUser } from "../lib/googleAuth";
-
-const specialists = ["Annie", "Nisha", "Daneca"];
+import { signOut } from "../lib/googleAuth";
 
 export function Shell({ children }) {
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const { role, setRole, creator, creatorId, setCreatorId, specialist, setSpecialist, talentManager, setTalentManager } = useRole();
-  const { user } = useGoogleUser();
+  const { account, user, role, setRole, creator, creatorId, setCreatorId, specialist, setSpecialist, talentManager, setTalentManager } = useRole();
   const current = roleById(role);
   const links = navFor(role);
   const allowed = allows(role, pathname);
   const profileName = role === "creators" ? creator.name : role === "specialists" && specialist !== "all" ? specialist : role === "talents" ? talentManager : current.label;
 
   useEffect(() => {
-    if (!allowed) router.replace(current.home);
-  }, [allowed, current.home, router]);
+    if (account && !allowed) router.replace(current.home);
+  }, [account, allowed, current.home, router]);
 
   function chooseRole(next) {
     setRole(next);
@@ -54,12 +51,14 @@ export function Shell({ children }) {
           })}
         </nav>
         <div className="role-box">
-          <label>
-            Side
-            <select value={role} onChange={(event) => chooseRole(event.target.value)}>
-              {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-            </select>
-          </label>
+          {account?.role === "admin" ? (
+            <label>
+              Side
+              <select value={role} onChange={(event) => chooseRole(event.target.value)}>
+                {roles.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+            </label>
+          ) : null}
           {role === "creators" ? (
             <label>
               Profile
@@ -68,7 +67,7 @@ export function Shell({ children }) {
               </select>
             </label>
           ) : null}
-          {role === "specialists" ? (
+          {role === "specialists" && !account?.person ? (
             <label>
               Specialist / PIC
               <select value={specialist} onChange={(event) => setSpecialist(event.target.value)}>
@@ -77,7 +76,7 @@ export function Shell({ children }) {
               </select>
             </label>
           ) : null}
-          {role === "talents" ? (
+          {role === "talents" && !account?.person ? (
             <label>
               Manager
               <select value={talentManager} onChange={(event) => setTalentManager(event.target.value)}>

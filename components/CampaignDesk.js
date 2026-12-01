@@ -8,7 +8,7 @@ import { ProgressRail } from "./ProgressRail";
 import { SheetSync } from "./SheetSync";
 import { useRole } from "./RoleProvider";
 import { useLedger } from "../lib/useLedger";
-import { canSeeRecord } from "../lib/roles";
+import { canSeeRecord, specialists } from "../lib/roles";
 import { creatorPath } from "../lib/paths";
 import { progressMove } from "../lib/progress";
 import { creators } from "../lib/model";
@@ -226,7 +226,7 @@ export function CampaignDesk({ id }) {
             <label>
               PIC
               <select name="owner" defaultValue={role === "specialists" && specialist !== "all" ? specialist : "Annie"}>
-                {["Annie", "Nisha", "Daneca"].map((name) => <option key={name}>{name}</option>)}
+                {specialists.map((name) => <option key={name}>{name}</option>)}
               </select>
             </label>
           </div>

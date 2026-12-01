@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { findStaff, useGoogleUser } from "../lib/googleAuth";
 import { creators } from "../lib/model";
 import { roleById } from "../lib/roles";
 import { talentManagers } from "../lib/talents";
@@ -17,6 +18,21 @@ export function RoleProvider({ children }) {
   const [specialist, setSpecialist] = useState("all");
   const [talentManager, setTalentManager] = useState(talentManagers[0]);
   const [ready, setReady] = useState(false);
+  const { user, ready: userReady } = useGoogleUser();
+  const email = user?.email || "";
+  const [checked, setChecked] = useState({ email: "", member: null });
+
+  useEffect(() => {
+    if (!email) return undefined;
+    let live = true;
+    findStaff(email).then((member) => live && setChecked({ email, member }));
+    return () => {
+      live = false;
+    };
+  }, [email]);
+
+  // The signed-in staff entry, null when there is none, or undefined while it is being checked.
+  const account = !userReady ? undefined : !email ? null : checked.email === email ? checked.member : undefined;
 
   useEffect(() => {
     try {
@@ -43,8 +59,15 @@ export function RoleProvider({ children }) {
   }, [ready, role, creatorId, specialist, talentManager]);
 
   const creator = creators.find((item) => item.id === creatorId) || creators[2];
+  // Only admins switch sides. Everyone else gets the role and name on the staff list, whatever this browser saved.
+  const fixed = account && account.role !== "admin" ? account : null;
+  const view = {
+    role: fixed?.role || role,
+    specialist: (fixed?.role === "specialists" && fixed.person) || specialist,
+    talentManager: (fixed?.role === "talents" && fixed.person) || talentManager,
+  };
   return (
-    <RoleContext.Provider value={{ role, setRole, creatorId, setCreatorId, creator, specialist, setSpecialist, talentManager, setTalentManager }}>
+    <RoleContext.Provider value={{ ...view, account, user, setRole, creatorId, setCreatorId, creator, setSpecialist, setTalentManager }}>
       {children}
     </RoleContext.Provider>
   );
