@@ -2,23 +2,17 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { StaffGate } from "../../components/StaffGate";
+import { LogInCard } from "../../components/StaffGate";
 import { useRole } from "../../components/RoleProvider";
 import { roleById } from "../../lib/roles";
 
-function ToWorkspace() {
-  const router = useRouter();
-  const { role } = useRole();
-  useEffect(() => {
-    router.replace(roleById(role).home);
-  }, [role, router]);
-  return null;
-}
-
+// Staff go to their work pages; anyone else goes back to the website, signed in.
 export default function LoginPage() {
-  return (
-    <StaffGate>
-      <ToWorkspace />
-    </StaffGate>
-  );
+  const router = useRouter();
+  const { account, user, role } = useRole();
+  useEffect(() => {
+    if (account) router.replace(roleById(role).home);
+    else if (account === null && user) router.replace("/");
+  }, [account, user, role, router]);
+  return account === null && !user ? <LogInCard /> : null;
 }

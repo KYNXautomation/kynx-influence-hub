@@ -23,7 +23,6 @@ export default function ContactPage() {
       <footer className="public-foot">
         <Link className="wordmark" href="/">KYN<span>X</span> Influence Hub</Link>
         <p>Creator campaigns, made clear</p>
-        <Link href="/login">Staff log in</Link>
       </footer>
     </PublicFrame>
   );

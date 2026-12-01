@@ -1,6 +1,6 @@
-/* Public site look (2026-12): near-black, a peach horizon, travelling light. Always dark.
-   It applies only where PublicFrame (.public) is on the page, so the staff workspace keeps its own themes. */
-:root:has(.public) {
+/* Site look (2026-12): near-black, a peach horizon, travelling light. Always dark.
+   The staff pages use the same frame: PublicFrame (.public), plus .work (components/Shell.js). */
+:root {
   color-scheme: dark;
   --bg: #070a12;
   --panel: #0d121d;
@@ -120,22 +120,22 @@
 .public :is(.step-grid .panel, .gate-card, .collab-facts, .artist-panel) { background: var(--glass); border-color: var(--line); box-shadow: var(--shadow-1); }
 
 /* Buttons: a dark pill with a light circling its edge. ::before is the light, ::after covers all but the edge. */
-.public .join {
+.public :is(.join, .apply) {
   position: relative; isolation: isolate; overflow: hidden; justify-content: center;
   background: rgba(255, 190, 164, 0.3); color: #ffffff; box-shadow: 0 8px 30px rgba(255, 128, 88, 0.2);
 }
-.public .join::before {
+.public :is(.join, .apply)::before {
   content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px;
   background: conic-gradient(transparent 0 62%, #ff7d54 78%, #fff1e8 88%, transparent 92%);
   animation: light-turn 4s linear infinite;
 }
-.public .join::after {
+.public :is(.join, .apply)::after {
   content: ""; position: absolute; z-index: -1; inset: 1.5px; border-radius: inherit;
   background: radial-gradient(107.5% 107.5% at 50% 190%, rgba(255, 153, 120, 0.85), transparent), #1c1417;
   transition: background-color 0.2s var(--ease);
 }
-.public .join:hover { filter: none; box-shadow: 0 10px 38px rgba(255, 128, 88, 0.42); }
-.public .join:hover::after { background-color: #3a211b; }
+.public :is(.join, .apply):hover { filter: none; box-shadow: 0 10px 38px rgba(255, 128, 88, 0.42); }
+.public :is(.join, .apply):hover::after { background-color: #3a211b; }
 .public .ghost { border-color: var(--line-strong); background: rgba(255, 236, 226, 0.04); }
 @keyframes light-turn { to { transform: rotate(1turn); } }
 
@@ -167,7 +167,7 @@
 }
 .public :is(.contact-block, .creator-band)::before { top: 0; }
 .public :is(.contact-block, .creator-band)::after { bottom: 0; rotate: 180deg; }
-.public :is(input, select, textarea) { background-color: rgba(255, 236, 226, 0.05); }
+.public :is(input, select, textarea):not(.sheet-input) { background-color: rgba(255, 236, 226, 0.05); }
 .public select option { background: var(--panel-strong); }
 
 /* Artists and profiles were always white. */
@@ -194,6 +194,27 @@
 .public .about-intro h1 { border-image: linear-gradient(90deg, var(--accent), transparent) 1; }
 .public .about-group { border-color: var(--line); }
 
+/* Staff pages: the same top menu, the grid floor behind the heading, and glass cards. */
+.work .main { position: relative; isolation: isolate; max-width: 1240px; min-height: 70vh; margin: 0 auto; padding: 48px 48px 72px; }
+.work .hero-glow { top: 0; bottom: auto; height: 320px; opacity: 0.6; }
+.work .hero-horizon { display: none; }
+.work .page-head { animation: hero-rise 0.9s var(--glide) both; }
+.work .public-actions { flex-wrap: wrap; gap: 12px 16px; }
+.work .public-actions label { display: flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.work .public-actions select { width: auto; max-width: 180px; padding: 8px 10px; }
+.work .profile-card { padding: 0; line-height: 1.3; }
+.work :is(.stat, .fact, .panel, .campaign-row, .client-block, .banner, .notice, .sheet-totals > div) { background: var(--glass); border-color: var(--line); box-shadow: var(--shadow-1); }
+.work :is(.campaign-row, .talent-card):hover { border-color: rgba(255, 153, 120, 0.6); box-shadow: 0 16px 50px rgba(255, 122, 80, 0.16); }
+.work :is(.stat b, .fact b, .pay-amount) { background: var(--title); background-clip: text; -webkit-background-clip: text; color: transparent; }
+.work .save { border: 1px solid rgba(255, 153, 120, 0.6); background: rgba(255, 153, 120, 0.14); color: var(--text); box-shadow: none; }
+.work :is(.sheet-scroll, .sheet-tabs) { border-color: var(--line); }
+.work .grok-panel { top: 140px; height: min(680px, calc(100vh - 160px)); }
+/* These colours were chosen for a white page. */
+.work .sheet-link a, .work .pay-processing { color: #9dbbff; }
+.work .pic-select { color: #ff9dbd; }
+.work :is(.talent-delete, .pay-on-hold, .sheet-row-delete:hover) { color: #ff9a9d; }
+.work .pay-urgent { color: #241300; }
+
 /* Sections rise as they scroll in. Browsers without scroll timelines simply show them. */
 @supports (animation-timeline: view()) {
   .public :is(.award-featured, .brand-section, .contact-block, .about-group) {
@@ -210,6 +231,14 @@
   .public :is(.contact-block, .creator-band) { margin-block: 48px; padding: 96px 22px; border-radius: 22px; }
 }
 
+/* The staff menu also holds the account tools, so on small screens it scrolls away. */
+@media (max-width: 980px) {
+  .work .main { padding: 28px 20px 56px; }
+  .work .public-bar { position: relative; }
+  .work .public-actions { width: 100%; margin-left: 0; }
+}
+@media (max-width: 1280px) { .work .grok-panel { height: 520px; } }
+
 @media (max-width: 640px) { .hero-horizon { width: 620px; } }
 
 /* Reduced motion (also Windows with "Animation effects" off): nothing slides, grows or drifts. The fades and the
@@ -217,10 +246,10 @@
 @media (prefers-reduced-motion: reduce) {
   .public { --rise: 0px; --dawn: scale(1); }
   .sky::before, .sky::after { animation: none !important; }
-  .public .intro-band > :not(.hero-glow) { animation-duration: 0.9s !important; }
+  .public .intro-band > :not(.hero-glow), .work .page-head { animation-duration: 0.9s !important; }
   .public .hero-horizon { animation-duration: 1.6s, 7s !important; }
   .public :is(.contact-block, .creator-band)::before, .public :is(.contact-block, .creator-band)::after { animation-duration: 7s !important; }
-  .public .join::before, .public .hero-lines i { animation-duration: 4s !important; }
+  .public :is(.join, .apply)::before, .public .hero-lines i { animation-duration: 4s !important; }
   .public :is(.award-featured, .brand-section, .contact-block, .about-group) { animation-duration: auto !important; }
   .public :is(.news-card, .team-card, .join, .social-links a):hover { transform: none; }
 }

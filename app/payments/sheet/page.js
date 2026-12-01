@@ -187,7 +187,7 @@ export default function PaymentSheetPage() {
               PIC
               <select value={picFilter} onChange={(event) => setPicFilter(event.target.value)}>
                 <option value="">Everyone</option>
-                {pics.map((name) => <option key={name}>{name}</option>)}
+                {specialists.map((name) => <option key={name}>{name}</option>)}
               </select>
             </label>
             <label>
