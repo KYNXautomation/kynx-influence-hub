@@ -1,0 +1,226 @@
+/* Public site look (2026-12): near-black, a peach horizon, travelling light. Always dark.
+   It applies only where PublicFrame (.public) is on the page, so the staff workspace keeps its own themes. */
+:root:has(.public) {
+  color-scheme: dark;
+  --bg: #070a12;
+  --panel: #0d121d;
+  --panel-strong: #131a28;
+  --line: rgba(255, 222, 207, 0.12);
+  --line-strong: rgba(255, 222, 207, 0.28);
+  --text: #f7f3f0;
+  --muted: #a7adba;
+  --faint: #868d9c;
+  --magenta: #ff9978;
+  --plum: #0d121d;
+  --indigo: #070a12;
+  --gold: #ff9978;
+  --accent: #ff9978;
+  --accent-ink: #1b0d08;
+  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 48px rgba(0, 0, 0, 0.5);
+  --glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass: linear-gradient(180deg, rgba(255, 236, 226, 0.07), rgba(255, 236, 226, 0.015) 60%), rgba(10, 14, 23, 0.86);
+  --title: linear-gradient(180deg, #ffffff 25%, rgba(255, 255, 255, 0.68));
+}
+
+/* Page background: light from above, and two layers of drifting specks. */
+.public { position: relative; isolation: isolate; overflow-x: clip; }
+.public::before {
+  content: ""; position: absolute; z-index: -2; inset: 0 0 auto; height: 760px; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 50% 0%, rgba(255, 128, 88, 0.16), transparent 75%);
+}
+.sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.sky::before, .sky::after { content: ""; position: absolute; inset: 0 0 -600px; background-size: 600px 600px; animation: sky-drift 80s linear infinite; }
+.sky::before {
+  opacity: 0.6;
+  background-image: radial-gradient(circle at 12% 18%, #ffd9c9 0 1px, transparent 1.6px), radial-gradient(circle at 68% 9%, #ffffff 0 0.8px, transparent 1.4px), radial-gradient(circle at 41% 57%, #ffb394 0 1px, transparent 1.6px), radial-gradient(circle at 87% 76%, #ffffff 0 0.8px, transparent 1.4px);
+}
+.sky::after {
+  opacity: 0.35; animation-duration: 140s;
+  background-image: radial-gradient(circle at 27% 83%, #ffffff 0 0.8px, transparent 1.4px), radial-gradient(circle at 54% 31%, #ffd9c9 0 1px, transparent 1.6px), radial-gradient(circle at 93% 42%, #ffb394 0 0.8px, transparent 1.4px);
+}
+@keyframes sky-drift { to { transform: translateY(-600px); } }
+
+/* Header and footer: hairlines that fade out at both ends. */
+.public .public-bar { border: 0; background: rgba(7, 10, 18, 0.72); }
+.public .public-foot { position: relative; border: 0; }
+.public-bar::after, .public-foot::before, .public .landing.home-award::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 50%, rgba(255, 190, 164, 0.5), transparent);
+}
+.public-bar::after { bottom: 0; }
+.public-foot::before { top: 0; }
+.public .nav-drop-menu { background: var(--panel-strong); box-shadow: var(--shadow-2); }
+
+/* Headings fade from white to grey; the highlighted words glow peach. */
+.public :is(.intro-band, .award-text, .contact-block, .creator-band, .brand-section-head) h2,
+.public :is(.page-head, .team-head, .collab-head) h1 {
+  padding-bottom: 0.12em; background: var(--title); background-clip: text; -webkit-background-clip: text; color: transparent;
+}
+.public :is(.intro-band, .award-featured) h2 em { color: var(--accent); }
+
+/* Page heading: centred over the grid floor and the horizon. */
+.public .intro-band {
+  position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px;
+  margin: 0; padding: 64px 0 250px; border: 0; text-align: center;
+}
+.public .intro-band h2 { font-size: clamp(38px, 5vw, 70px); line-height: 1.04; }
+.public .intro-band .lede { margin-inline: auto; }
+.public .intro-action { justify-items: center; }
+.public .intro-band > :not(.hero-glow) { animation: hero-rise 0.9s var(--glide) both; }
+.public .intro-band > .intro-action { animation-delay: 0.12s; }
+@keyframes hero-rise { from { opacity: 0; transform: translateY(var(--rise, 22px)); } }
+
+.hero-glow { position: absolute; z-index: -1; top: -110px; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; pointer-events: none; }
+/* The floor is tilted, so the beams travel along its lines. */
+.hero-floor {
+  position: absolute; inset: 0; perspective: 420px; perspective-origin: 50% 100%;
+  mask-image: linear-gradient(180deg, #000, transparent 78%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 78%);
+}
+.hero-lines {
+  position: absolute; left: 50%; top: 0; width: 1600px; height: 720px; margin-left: -800px; overflow: hidden;
+  transform: rotateX(-58deg); transform-origin: 50% 0;
+  background-image: linear-gradient(90deg, rgba(255, 190, 164, 0.34) 1px, transparent 1px), linear-gradient(180deg, rgba(255, 190, 164, 0.26) 1px, transparent 1px);
+  background-size: 100px 80px;
+}
+.hero-lines i {
+  position: absolute; top: 0; left: 400px; width: 2px; height: 220px;
+  background: linear-gradient(180deg, transparent, #ff9978 70%, #fff3ec);
+  animation: hero-beam 4s linear infinite backwards;
+}
+.hero-lines i:nth-child(2) { left: 700px; animation-delay: 2s; }
+.hero-lines i:nth-child(3) { left: 1000px; animation-delay: 1s; }
+.hero-lines i:nth-child(4) { left: 1300px; animation-delay: 3s; }
+@keyframes hero-beam { from { transform: translateY(-240px); } to { transform: translateY(760px); } }
+
+.hero-horizon {
+  position: absolute; left: 50%; bottom: 0; width: max(1180px, 100vw); height: 250px; transform: translateX(-50%); transform-origin: 50% 100%;
+  background:
+    radial-gradient(ellipse 26% 30% at 50% 100%, #fffaf6 0%, rgba(255, 226, 210, 0.85) 40%, transparent 100%),
+    radial-gradient(ellipse 38% 56% at 50% 100%, #ffb08c 0%, rgba(255, 138, 92, 0.8) 45%, transparent 100%),
+    radial-gradient(ellipse 45% 80% at 50% 100%, #ff5f33 0%, rgba(255, 84, 46, 0.6) 50%, transparent 100%),
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgba(214, 42, 62, 0.7) 0%, rgba(150, 24, 66, 0.3) 60%, transparent 100%);
+  animation: hero-dawn 1.6s var(--glide) both, hero-breathe 7s 1.6s ease-in-out infinite alternate;
+}
+@keyframes hero-dawn { from { opacity: 0; transform: translateX(-50%) var(--dawn, scale(0.5, 0.1)); } }
+@keyframes hero-breathe { to { opacity: 0.78; } }
+
+/* What follows the horizon sits right on it, like a lit window. */
+.public .intro-band + .step-grid {
+  position: relative; gap: 0; margin-top: 0; overflow: hidden; border: 1px solid rgba(255, 214, 194, 0.28); border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 160, 126, 0.2), transparent 45%), #0b101a; box-shadow: 0 -10px 60px rgba(255, 128, 88, 0.25);
+}
+.public .intro-band + .step-grid .panel { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 34px 34px 40px; }
+.public .intro-band + .step-grid .panel + .panel { border-left: 1px solid var(--line); }
+.public .intro-band + .step-grid .panel:hover { transform: none; background: radial-gradient(ellipse 90% 80% at 50% 0%, rgba(255, 153, 120, 0.14), transparent); }
+.public .intro-band + .marquee { margin-top: 0; }
+.public .marquee + .step-grid { margin-top: 56px; }
+
+/* Cards: dark glass with a thin border. */
+.public :is(.step-grid .panel, .gate-card, .collab-facts, .artist-panel) { background: var(--glass); border-color: var(--line); box-shadow: var(--shadow-1); }
+
+/* Buttons: a dark pill with a light circling its edge. ::before is the light, ::after covers all but the edge. */
+.public .join {
+  position: relative; isolation: isolate; overflow: hidden; justify-content: center;
+  background: rgba(255, 190, 164, 0.3); color: #ffffff; box-shadow: 0 8px 30px rgba(255, 128, 88, 0.2);
+}
+.public .join::before {
+  content: ""; position: absolute; z-index: -2; left: 50%; top: 50%; width: 400px; height: 400px; margin: -200px 0 0 -200px;
+  background: conic-gradient(transparent 0 62%, #ff7d54 78%, #fff1e8 88%, transparent 92%);
+  animation: light-turn 4s linear infinite;
+}
+.public .join::after {
+  content: ""; position: absolute; z-index: -1; inset: 1.5px; border-radius: inherit;
+  background: radial-gradient(107.5% 107.5% at 50% 190%, rgba(255, 153, 120, 0.85), transparent), #1c1417;
+  transition: background-color 0.2s var(--ease);
+}
+.public .join:hover { filter: none; box-shadow: 0 10px 38px rgba(255, 128, 88, 0.42); }
+.public .join:hover::after { background-color: #3a211b; }
+.public .ghost { border-color: var(--line-strong); background: rgba(255, 236, 226, 0.04); }
+@keyframes light-turn { to { transform: rotate(1turn); } }
+
+/* Pictures and grids. */
+.public .landing.home-award { position: relative; border: 0; }
+.public .landing.home-award::before { top: 0; }
+.public .award { border-color: var(--line); }
+.public .award-image { border: 1px solid rgba(255, 214, 194, 0.22); box-shadow: 0 0 90px rgba(255, 122, 80, 0.24); }
+.public .news-rule { border-bottom: 1px solid var(--line-strong); }
+.public .news-rule::after { bottom: -1px; height: 1px; box-shadow: 0 0 14px 1px var(--accent); }
+.public .news-card { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease); }
+.public .news-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(255, 153, 120, 0.6), 0 16px 50px rgba(255, 122, 80, 0.2); }
+.public .news-band { background: linear-gradient(180deg, rgba(7, 10, 18, 0.72), rgba(7, 10, 18, 0.92)); }
+
+/* Closing panel: light at the top and bottom edges. */
+.public :is(.contact-block, .creator-band) {
+  position: relative; isolation: isolate; overflow: hidden; width: min(1144px, calc(100% - 40px)); margin: 72px auto; padding: 120px 56px;
+  border: 1px solid rgba(255, 214, 194, 0.16); border-radius: 28px; background: #090d16;
+}
+.public .landing > :is(.contact-block, .creator-band) { width: 100%; }
+.public .creator-band { text-align: center; }
+.public .creator-band h2 { margin: 0; font-family: var(--display); font-size: clamp(36px, 5vw, 56px); letter-spacing: -0.04em; line-height: 1.1; }
+.public .creator-band .lede { margin-inline: auto; }
+.public .creator-band .button-row { justify-content: center !important; }
+.public :is(.contact-block, .creator-band)::before, .public :is(.contact-block, .creator-band)::after {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; height: 130px; pointer-events: none;
+  background: radial-gradient(ellipse 26% 42% at 50% 0%, #ffe9de, rgba(255, 178, 148, 0.5) 45%, transparent), radial-gradient(ellipse 48% 100% at 50% 0%, rgba(255, 112, 72, 0.75), rgba(140, 36, 62, 0.3) 55%, transparent);
+  animation: hero-breathe 7s ease-in-out infinite alternate;
+}
+.public :is(.contact-block, .creator-band)::before { top: 0; }
+.public :is(.contact-block, .creator-band)::after { bottom: 0; rotate: 180deg; }
+.public :is(input, select, textarea) { background-color: rgba(255, 236, 226, 0.05); }
+.public select option { background: var(--panel-strong); }
+
+/* Artists and profiles were always white. */
+.public .home-artists, .public .artist-profile { background: none; color: var(--text); }
+.public .artist-profile.editorial { box-shadow: none; clip-path: none; }
+.public :is(.team-head p, .team-desc, .ed-bio, .ed-back) { color: var(--muted); }
+.public :is(.team-body h3, .ed-name, .ed-social a, .ed-more h2) { color: var(--text); }
+.public :is(.team-role, .ed-role) { color: var(--accent); }
+.public .team-card { background: var(--glass); box-shadow: 0 0 0 1px var(--line); }
+.public .team-card:hover { box-shadow: 0 0 0 1px rgba(255, 153, 120, 0.7), 0 18px 60px rgba(255, 122, 80, 0.2); }
+.public .team-card:has(.team-link:focus-visible) { box-shadow: 0 0 0 3px var(--accent); }
+.public :is(.team-card .artist-frame, .ed-photo) { background: var(--panel-strong); }
+.public .team-body hr { background: var(--line); }
+.public .social-links:not(.ed-social) a, .public .home-artists .artist-filters button { color: var(--muted); }
+.public .social-links a:hover, .public .ed-back:hover { color: var(--accent); }
+.public .home-artists .artist-filters button.active { color: var(--text); border-color: var(--accent); }
+.public .home-artists .artist-pages button { background: transparent; color: var(--text); border-color: var(--line); }
+.public .home-artists .artist-pages button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.public .ed-photo { border-radius: 20px; box-shadow: 0 0 0 1px rgba(255, 214, 194, 0.2), 0 0 90px rgba(255, 122, 80, 0.24); }
+.public .ed-cta { background: var(--panel-strong); border-color: var(--line-strong); color: var(--text); }
+.public .ed-cta:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.public .post-embed { border-color: var(--line); background: var(--panel); }
+.public .about-band { background: none; }
+.public .about-intro h1 { border-image: linear-gradient(90deg, var(--accent), transparent) 1; }
+.public .about-group { border-color: var(--line); }
+
+/* Sections rise as they scroll in. Browsers without scroll timelines simply show them. */
+@supports (animation-timeline: view()) {
+  .public :is(.award-featured, .brand-section, .contact-block, .about-group) {
+    animation: scroll-rise linear both; animation-timeline: view(); animation-range: entry 0px entry 240px;
+  }
+}
+@keyframes scroll-rise { from { opacity: 0; transform: translateY(var(--rise, 48px)); } }
+
+@media (max-width: 980px) {
+  .public .intro-band { padding: 36px 0 190px; }
+  .hero-horizon { width: 1000px; height: 190px; }
+  .public .intro-band + .step-grid .panel + .panel { border-left: 0; border-top: 1px solid var(--line); }
+  .public .intro-band + .step-grid .panel { padding: 28px 24px 30px; }
+  .public :is(.contact-block, .creator-band) { margin-block: 48px; padding: 96px 22px; border-radius: 22px; }
+}
+
+@media (max-width: 640px) { .hero-horizon { width: 620px; } }
+
+/* Reduced motion (also Windows with "Animation effects" off): nothing slides, grows or drifts. The fades and the
+   small lights stay, at their normal speed: the shared rule's near-zero duration would make the loops flicker. */
+@media (prefers-reduced-motion: reduce) {
+  .public { --rise: 0px; --dawn: scale(1); }
+  .sky::before, .sky::after { animation: none !important; }
+  .public .intro-band > :not(.hero-glow) { animation-duration: 0.9s !important; }
+  .public .hero-horizon { animation-duration: 1.6s, 7s !important; }
+  .public :is(.contact-block, .creator-band)::before, .public :is(.contact-block, .creator-band)::after { animation-duration: 7s !important; }
+  .public .join::before, .public .hero-lines i { animation-duration: 4s !important; }
+  .public :is(.award-featured, .brand-section, .contact-block, .about-group) { animation-duration: auto !important; }
+  .public :is(.news-card, .team-card, .join, .social-links a):hover { transform: none; }
+}

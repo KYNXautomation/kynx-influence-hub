@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ThemeToggle } from "./ThemeToggle";
 
 // A link is [href, label]; a dropdown is [label, [[href, label], ...]].
 const links = [
@@ -23,6 +22,7 @@ export function PublicFrame({ children, gate = false }) {
   const current = (href) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
   return (
     <div className={gate ? "public gate" : "public"}>
+      <div className="sky" aria-hidden="true" />
       <header className="public-bar">
         <Link className="wordmark" href="/" aria-label="KYNX Influence Hub home">KYN<span>X</span> Influence Hub</Link>
         {gate ? null : (
@@ -41,7 +41,6 @@ export function PublicFrame({ children, gate = false }) {
           </nav>
         )}
         <div className="public-actions">
-          <ThemeToggle />
           {gate ? null : (
             <>
               <Link href="/login">Log in</Link>

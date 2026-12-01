@@ -3,6 +3,7 @@ import { RoleProvider } from "../components/RoleProvider";
 import { ThemeProvider } from "../components/ThemeProvider";
 import { ChatBot } from "../components/ChatBot";
 import "./globals.css";
+import "./glow.css";
 
 const manrope = localFont({
   src: "../fonts/manrope-400.woff2",

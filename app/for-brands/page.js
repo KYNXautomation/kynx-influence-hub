@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HeroGlow } from "../../components/HeroGlow";
 import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter, StepGrid } from "../../components/PublicFooter";
 import { CollabGrid } from "../../components/CollabGrid";
@@ -19,6 +20,7 @@ export default function ForBrandsPage() {
     <PublicFrame>
       <main className="landing">
         <section className="intro-band">
+          <HeroGlow />
           <div>
             <p className="eyebrow">For brands</p>
             <h2>Find the right creators.<br />Agree on the plan.<br /><em>Grow with every post.</em></h2>

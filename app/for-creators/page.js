@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HeroGlow } from "../../components/HeroGlow";
 import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter, StepGrid } from "../../components/PublicFooter";
 
@@ -15,6 +16,7 @@ export default function ForCreatorsPage() {
     <PublicFrame>
       <main className="landing">
         <section className="intro-band">
+          <HeroGlow />
           <div>
             <p className="eyebrow">For content creators</p>
             <h2>See the opportunity.<br />Understand the terms.<br /><em>Make something great.</em></h2>

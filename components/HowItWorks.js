@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroGlow } from "./HeroGlow";
 import { StepGrid } from "./PublicFooter";
 
 const steps = [
@@ -12,6 +13,7 @@ export function HowItWorks() {
   return (
     <>
       <section className="intro-band">
+      <HeroGlow />
       <div>
         <p className="eyebrow">A clearer campaign flow</p>
         <h2>From first hello<br /><em>to final post.</em></h2>

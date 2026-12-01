@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroGlow } from "../../components/HeroGlow";
 import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter, StepGrid } from "../../components/PublicFooter";
 
@@ -15,6 +16,7 @@ export default function AffiliateMarketingPage() {
     <PublicFrame>
       <main className="landing">
         <section className="intro-band">
+          <HeroGlow />
           <div>
             <p className="eyebrow">Services</p>
             <h2>Affiliate<br /><em>marketing.</em></h2>

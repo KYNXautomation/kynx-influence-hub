@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { HeroGlow } from "../../components/HeroGlow";
 import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter, StepGrid } from "../../components/PublicFooter";
 import { categoryOptions } from "../../lib/model";
@@ -48,6 +49,7 @@ export default function TalentManagementPage() {
     <PublicFrame>
       <main className="landing">
         <section className="intro-band">
+          <HeroGlow />
           <div>
             <p className="eyebrow">Talent management</p>
             <h2>Become a KYNX<br /><em>exclusive creator.</em></h2>
