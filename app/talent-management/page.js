@@ -14,7 +14,7 @@ const steps = [
   ["Join the roster", "Exclusive creators get a dedicated talent manager for campaigns, contracts and rate cards."],
 ];
 
-const blank = { name: "", email: "", city: "", niche: categoryOptions[0], tiktok: "", tiktokFollowers: "", instagram: "", facebook: "", about: "" };
+const blank = { name: "", email: "", phone: "", city: "", niche: categoryOptions[0], tiktok: "", tiktokFollowers: "", instagram: "", facebook: "", about: "" };
 
 export default function TalentManagementPage() {
   const [form, setForm] = useState(blank);
@@ -31,6 +31,7 @@ export default function TalentManagementPage() {
     const body = [
       `Name: ${form.name.trim()}`,
       `Email: ${form.email.trim()}`,
+      `Contact number: ${form.phone.trim()}`,
       `City: ${form.city.trim()}`,
       `Content: ${form.niche}`,
       `TikTok: ${form.tiktok.trim()}`,
@@ -71,6 +72,7 @@ export default function TalentManagementPage() {
           <form className="contact-form" onSubmit={submit}>
             <label>Full name <small>(required)</small><input required value={form.name} autoComplete="name" onChange={(event) => update("name", event.target.value)} /></label>
             <label>Email <small>(required)</small><input required type="email" value={form.email} autoComplete="email" onChange={(event) => update("email", event.target.value)} /></label>
+            <label>Contact number<input type="tel" value={form.phone} autoComplete="tel" placeholder="e.g. 0917 123 4567" onChange={(event) => update("phone", event.target.value)} /></label>
             <label>City<input value={form.city} autoComplete="address-level2" onChange={(event) => update("city", event.target.value)} /></label>
             <label>
               Main content
