@@ -14,7 +14,7 @@ const steps = [
   ["Join the roster", "Exclusive creators get a dedicated talent manager for campaigns, contracts and rate cards."],
 ];
 
-const blank = { name: "", email: "", city: "", niche: categoryOptions[0], instagram: "", tiktok: "", facebook: "", followers: "", about: "" };
+const blank = { name: "", email: "", city: "", niche: categoryOptions[0], tiktok: "", tiktokFollowers: "", instagram: "", facebook: "", about: "" };
 
 export default function TalentManagementPage() {
   const [form, setForm] = useState(blank);
@@ -33,10 +33,10 @@ export default function TalentManagementPage() {
       `Email: ${form.email.trim()}`,
       `City: ${form.city.trim()}`,
       `Content: ${form.niche}`,
-      `Instagram: ${form.instagram.trim()}`,
       `TikTok: ${form.tiktok.trim()}`,
+      `TikTok followers: ${form.tiktokFollowers.trim()}`,
+      `Instagram: ${form.instagram.trim()}`,
       `Facebook: ${form.facebook.trim()}`,
-      `Total followers: ${form.followers.trim()}`,
       "",
       form.about.trim(),
     ].join("\n");
@@ -78,10 +78,10 @@ export default function TalentManagementPage() {
                 {categoryOptions.map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
-            <label>Instagram <small>(link or @handle)</small><input value={form.instagram} onChange={(event) => update("instagram", event.target.value)} /></label>
             <label>TikTok <small>(link or @handle)</small><input value={form.tiktok} onChange={(event) => update("tiktok", event.target.value)} /></label>
+            <label>TikTok followers <small>(approximate)</small><input inputMode="numeric" value={form.tiktokFollowers} placeholder="e.g. 50,000" onChange={(event) => update("tiktokFollowers", event.target.value)} /></label>
+            <label>Instagram <small>(link or @handle)</small><input value={form.instagram} onChange={(event) => update("instagram", event.target.value)} /></label>
             <label>Facebook <small>(link)</small><input value={form.facebook} onChange={(event) => update("facebook", event.target.value)} /></label>
-            <label>Total followers <small>(approximate)</small><input inputMode="numeric" value={form.followers} placeholder="e.g. 50,000" onChange={(event) => update("followers", event.target.value)} /></label>
             <label>About your content <small>(required)</small><textarea required value={form.about} placeholder="What you post, brands you have worked with, why you want to join." onChange={(event) => update("about", event.target.value)} /></label>
             <button className="join" type="submit">Send application</button>
             {note ? <p className="contact-note" role="status">{note}</p> : null}

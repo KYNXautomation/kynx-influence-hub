@@ -19,7 +19,7 @@ const byId = Object.fromEntries(creators.map((c) => [c.id, c]));
 const handle = (url, platform) => url ? `${platform} ${url.replace(/\/$/, "").split("/").pop()}` : "";
 
 // Public fields only: never manager, rates or anything from the finance sheet.
-const artistLines = creators.filter((c) => c.manager).map((c) => [
+const artistLines = creators.filter((c) => c.showcase && c.manager).map((c) => [
   `- ${c.name}`,
   c.niche,
   c.location,

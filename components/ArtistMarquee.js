@@ -2,13 +2,13 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { creators } from "../lib/model";
-import { artistPath, artistPhoto } from "../lib/showcase";
+import { applyShowcase, artistPath, artistPhoto } from "../lib/showcase";
 import { useGlide } from "../lib/useGlide";
 
 // The KYNX exclusive creators in a scrollable row that glides on its own (about 30px a second).
 // Visitors can scroll or drag it with the scrollbar; it keeps moving under the mouse.
-const exclusives = creators.filter((creator) => creator.manager && artistPhoto(creator));
+// Same roster and order as the Artists page.
+const exclusives = applyShowcase().filter((creator) => creator.manager && artistPhoto(creator));
 
 export function ArtistMarquee() {
   const row = useRef(null);
