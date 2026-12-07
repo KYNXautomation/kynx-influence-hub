@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CrmGate } from "../../../components/CrmGate";
 import { supabase } from "../../../lib/supabase";
-import { formatCount } from "../../../lib/crm";
+import { formatCount, normUsername } from "../../../lib/crm";
 import { formatDate, formatRate } from "../../../lib/format";
 import { href } from "../../../lib/paths";
 
@@ -12,11 +12,11 @@ import { href } from "../../../lib/paths";
 const fields = [
   ["tiktok_username", "TikTok username", "text"],
   ["name", "Name", "text"],
-  ["tiktok_url", "TikTok link", "url"],
+  ["tiktok_url", "TikTok link", "text"],
   ["tiktok_followers", "TikTok followers", "number"],
-  ["ig_url", "Instagram link", "url"],
+  ["ig_url", "Instagram link", "text"],
   ["ig_followers", "Instagram followers", "number"],
-  ["fb_url", "Facebook link", "url"],
+  ["fb_url", "Facebook link", "text"],
   ["fb_followers", "Facebook followers", "number"],
   ["tier", "Tier", "text"],
   ["niche", "Niche (comma separated)", "text"],
@@ -33,7 +33,7 @@ function readForm(form) {
   const row = {};
   for (const [key, , type] of fields) {
     const value = String(data.get(key) || "").trim();
-    if (key === "tiktok_username") row[key] = value.replace(/^@/, "").toLowerCase();
+    if (key === "tiktok_username") row[key] = normUsername(value);
     else if (key === "niche") row[key] = value.split(",").map((part) => part.trim()).filter(Boolean);
     else if (type === "number") row[key] = value === "" ? null : Number(value);
     else row[key] = value || null;
@@ -51,22 +51,28 @@ function Profile({ id }) {
   const [creator, setCreator] = useState(isNew ? {} : null);
   const [history, setHistory] = useState([]);
   const [lists, setLists] = useState([]);
+  const [campaigns, setCampaigns] = useState([]);
   const [editing, setEditing] = useState(isNew);
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (isNew) return;
     supabase.from("creators").select("*").eq("id", id).maybeSingle().then(({ data, error }) => setCreator(error ? { error: error.message } : data || { error: "No creator with this link." }));
+    loadHistory();
+  }, [id, isNew]);
+
+  function loadHistory() {
     supabase
       .from("creator_campaigns")
       .select("*, campaigns(name, brand)")
       .eq("creator_id", id)
       .order("post_date", { ascending: false, nullsFirst: false })
       .then(({ data }) => setHistory(data || []));
-  }, [id, isNew]);
+  }
 
   useEffect(() => {
     supabase.from("lists").select("id, name").order("name").then(({ data }) => setLists(data || []));
+    supabase.from("campaigns").select("id, name").order("name").then(({ data }) => setCampaigns(data || []));
   }, []);
 
   async function save(event) {
@@ -99,6 +105,33 @@ function Profile({ id }) {
     setNotice(error ? `Not added: ${error.message}` : "Added to the list.");
   }
 
+  // Puts this creator on a campaign (or updates their entry on it).
+  async function logCampaign(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const number = (key) => (String(data.get(key) || "").trim() === "" ? null : Number(data.get(key)));
+    const date = (key) => String(data.get(key) || "") || null;
+    const row = {
+      creator_id: id,
+      campaign_id: String(data.get("campaign") || ""),
+      platform: String(data.get("platform") || "").trim() || null,
+      pic: String(data.get("pic") || "").trim() || null,
+      stage: String(data.get("stage") || "") || null,
+      deliverables_required: number("deliverables_required"),
+      deliverables_completed: number("deliverables_completed"),
+      creator_cost: number("creator_cost"),
+      post_due: date("post_due"),
+      post_date: date("post_date"),
+    };
+    if (!row.campaign_id) return setNotice("Pick a campaign first.");
+    const { error } = await supabase.from("creator_campaigns").upsert(row, { onConflict: "creator_id,campaign_id" });
+    if (error) return setNotice(`Campaign not logged: ${error.message}`);
+    form.reset();
+    setNotice("Campaign logged.");
+    loadHistory();
+  }
+
   if (!creator) return <p className="empty">Loading creator…</p>;
   if (creator.error) return <p className="notice">{creator.error} <Link href="/crm">Back to the creator database</Link></p>;
 
@@ -125,7 +158,7 @@ function Profile({ id }) {
             return (
               <label key={key}>
                 {label}
-                {type === "textarea" ? <textarea name={key} defaultValue={value} rows={3} /> : <input name={key} type={type} min={type === "number" ? 0 : undefined} defaultValue={value} required={key === "tiktok_username"} />}
+                {type === "textarea" ? <textarea name={key} defaultValue={value} rows={3} /> : <input name={key} type={type} min={type === "number" ? 0 : undefined} step={type === "number" ? "any" : undefined} defaultValue={value} required={key === "tiktok_username"} />}
               </label>
             );
           })}
@@ -170,6 +203,29 @@ function Profile({ id }) {
           </form>
 
           <h2>Campaigns with KYNX ({history.length})</h2>
+          <form className="filters" onSubmit={logCampaign}>
+            <label>
+              Log a campaign
+              <select name="campaign" key={campaigns.length} defaultValue="">
+                <option value="">Pick a campaign</option>
+                {campaigns.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              </select>
+            </label>
+            <label>
+              Stage
+              <select name="stage" defaultValue="POSTED">
+                {["PITCHED", "CONFIRMED", "DRAFTING", "POSTED"].map((item) => <option key={item}>{item}</option>)}
+              </select>
+            </label>
+            <label>Platform<input name="platform" placeholder="TikTok, Instagram" /></label>
+            <label>PIC<input name="pic" defaultValue={creator.pic || ""} /></label>
+            <label>Deliverables done<input name="deliverables_completed" type="number" min="0" /></label>
+            <label>Deliverables required<input name="deliverables_required" type="number" min="0" /></label>
+            <label>Cost (PHP)<input name="creator_cost" type="number" min="0" step="any" /></label>
+            <label>Post due<input name="post_due" type="date" /></label>
+            <label>Posted on<input name="post_date" type="date" /></label>
+            <button className="apply" type="submit">Log campaign</button>
+          </form>
           {history.length === 0 ? <p className="empty">No KYNX campaigns yet: pitched only.</p> : (
             <table className="roster cols-7">
               <thead>

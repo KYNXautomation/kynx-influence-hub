@@ -80,17 +80,22 @@ end $$;
 drop trigger if exists creators_touch on creators;
 create trigger creators_touch before update on creators for each row execute function touch_updated_at();
 
--- Every tracker row in the Lark export is POSTED, so any campaign row means the creator worked with KYNX.
+-- Every tracker row in the Lark export is POSTED. A campaign logged on the site as PITCHED does not count as working with KYNX yet.
 create or replace view creator_summary with (security_invoker = on) as
 select c.*,
   coalesce(h.n, 0)::int as campaign_count,
-  coalesce(h.n, 0) > 0 as worked_with_us
+  coalesce(h.worked, 0) > 0 as worked_with_us
 from creators c
-left join (select creator_id, count(*) as n from creator_campaigns group by creator_id) h on h.creator_id = c.id;
+left join (
+  select creator_id, count(*) as n, count(*) filter (where coalesce(stage, 'POSTED') <> 'PITCHED') as worked
+  from creator_campaigns group by creator_id
+) h on h.creator_id = c.id;
 
 create or replace function is_staff() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from staff where lower(email) = lower(auth.jwt() ->> 'email'));
+  -- Google sign-ins only: an email/password account could claim a staff address without owning it.
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google'
+    and exists (select 1 from staff where lower(email) = lower(auth.jwt() ->> 'email'));
 $$;
 revoke execute on function is_staff() from public, anon;
 grant execute on function is_staff() to authenticated;

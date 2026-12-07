@@ -6,6 +6,8 @@
 // 60 a run keeps it under the 150-second function limit; every 3 hours covers about 2,300 creators in 5 days.
 const perRun = 60;
 const pauseMs = 1500;
+// Stop well before the 150-second limit even when TikTok is slow.
+const budgetMs = 120_000;
 
 export function parseFollowers(html) {
   const match = /"followerCount":(\d+)/.exec(html || "");
@@ -17,11 +19,17 @@ async function refresh() {
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
   const due = await fetch(`${url}/rest/v1/creators?select=id,tiktok_username&order=followers_checked_at.asc.nullsfirst&limit=${perRun}`, { headers }).then((r) => r.json());
+  if (!Array.isArray(due)) return { error: due };
+  const started = Date.now();
   let updated = 0;
+  let checked = 0;
   for (const creator of due) {
+    if (Date.now() - started > budgetMs) break;
+    checked++;
     let followers = null;
     try {
       const page = await fetch(`https://www.tiktok.com/@${encodeURIComponent(creator.tiktok_username)}`, {
+        signal: AbortSignal.timeout(8000),
         headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" },
       });
       followers = parseFollowers(await page.text());
@@ -36,7 +44,7 @@ async function refresh() {
     await fetch(`${url}/rest/v1/creators?id=eq.${creator.id}`, { method: "PATCH", headers, body: JSON.stringify(patch) });
     await new Promise((resolve) => setTimeout(resolve, pauseMs));
   }
-  return { checked: due.length, updated };
+  return { checked, updated };
 }
 
 if (globalThis.Deno) {

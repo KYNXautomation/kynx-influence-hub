@@ -3,7 +3,7 @@
 Run:   python -I scripts/crm_import.py "C:/path/KYNX Internal CRM v2.xlsx"
 Needs: $env:SUPABASE_SERVICE_KEY set in your own terminal (the Supabase secret key). Never put it in a file.
 Check: python -I scripts/crm_import.py --check
-Safe to run again: rows are matched on TikTok username and campaign name.
+Safe to run again: creators already in the database are left as staff edited them; only new ones are added.
 """
 
 import os
@@ -17,11 +17,12 @@ URL = "https://qbihptzuxlmzwsovjcrm.supabase.co"
 def norm_username(value):
     if value is None:
         return None
-    text = str(value).strip().lstrip("@").strip().lower()
+    text = str(value).strip().lower()
     # Some cells hold a profile link instead of a username.
     match = re.search(r"tiktok\.com/@([^/?\s]+)", text)
     if match:
         text = match.group(1)
+    text = text.lstrip("@").strip()
     if not text or text in ("sample", "-", "n/a", "none"):
         return None
     return text
@@ -45,11 +46,13 @@ def parse_money(value):
         return value if value > 0 else None
     if value is None:
         return None
-    text = re.sub(r"[^\d.]", "", str(value))
-    try:
-        return float(text) if text else None
-    except ValueError:
+    # One amount only: "5,000", "PHP 5k", "1.5M". A range like "5,000-8,000" is left blank, not guessed.
+    text = str(value).upper().replace(",", "").replace("PHP", "").replace("₱", "").strip()
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([KM]?)", text)
+    if not match:
         return None
+    number = float(match.group(1)) * {"": 1, "K": 1_000, "M": 1_000_000}[match.group(2)]
+    return number or None
 
 
 def parse_int(value):
@@ -162,11 +165,13 @@ def build_rows(wb):
     return list(creators.values()), list(campaigns.values()), list(history.values())
 
 
-def upsert(session, table_name, rows, key):
+def upsert(session, table_name, rows, key, keep_existing=False):
+    # keep_existing: rows already in the database stay as staff left them (no overwrite on a re-run).
+    prefer = "resolution=ignore-duplicates,return=representation" if keep_existing else "resolution=merge-duplicates,return=representation"
     out = []
     for start in range(0, len(rows), 500):
         batch = rows[start:start + 500]
-        response = session.post(f"{URL}/rest/v1/{table_name}", params={"on_conflict": key}, json=batch)
+        response = session.post(f"{URL}/rest/v1/{table_name}", params={"on_conflict": key}, json=batch, headers={"Prefer": prefer})
         if response.status_code >= 300:
             sys.exit(f"{table_name}: {response.status_code} {response.text[:300]}")
         out.extend(response.json())
@@ -188,8 +193,14 @@ def run(path):
     creators = [{name: row.get(name, [] if name == "niche" else None) for name in fields} for row in creators]
 
     session = requests.Session()
-    session.headers.update({"apikey": key, "Authorization": f"Bearer {key}", "Prefer": "resolution=merge-duplicates,return=representation"})
-    creator_ids = {row["tiktok_username"]: row["id"] for row in upsert(session, "creators", creators, "tiktok_username")}
+    session.headers.update({"apikey": key, "Authorization": f"Bearer {key}"})
+    added = upsert(session, "creators", creators, "tiktok_username", keep_existing=True)
+    creator_ids = {}
+    for start in range(0, 100_000, 1000):
+        page = session.get(f"{URL}/rest/v1/creators", params={"select": "id,tiktok_username", "order": "id", "offset": start, "limit": 1000}).json()
+        creator_ids.update({row["tiktok_username"]: row["id"] for row in page})
+        if len(page) < 1000:
+            break
     campaign_fields = ["name", "brand", "objective", "start_date", "end_date", "status"]
     campaign_ids = {row["name"]: row["id"] for row in upsert(session, "campaigns", [{f: c.get(f) for f in campaign_fields} for c in campaigns], "name")}
     links = []
@@ -200,6 +211,7 @@ def run(path):
         links.append(link)
     upsert(session, "creator_campaigns", links, "creator_id,campaign_id")
     worked = len({row["username"] for row in history})
+    print(f"new creators {len(added)} (existing ones kept as staff left them)")
     print(f"creators {len(creator_ids)} (worked with us {worked}, pitched only {len(creator_ids) - worked}), campaigns {len(campaign_ids)}, history rows {len(links)}")
 
 
@@ -230,6 +242,21 @@ def check():
     alec = next(c for c in creators if c["tiktok_username"] == "gutomdiaries")
     assert alec["tiktok_followers"] == 124500 and alec["niche"] == ["Lifestyle", "Food"] and alec["rate_tt_video"] == 5000
     assert history[0]["platform"] == "TikTok" and history[0]["creator_cost"] == 3000
+    assert norm_username("@ Marcuz") == "marcuz"
+    assert parse_money("5,000") == 5000 and parse_money("5k") == 5000 and parse_money("1.5M") == 1500000
+    assert parse_money("5,000-8,000") is None and parse_money("TBD") is None and parse_money(7500.0) == 7500.0
+
+    class FakeSession:
+        def __init__(self):
+            self.calls = []
+
+        def post(self, url, params=None, json=None, headers=None):
+            self.calls.append((url, (headers or {}).get("Prefer", "")))
+            return type("R", (), {"status_code": 201, "json": lambda self: [], "text": ""})()
+
+    fake = FakeSession()
+    upsert(fake, "creators", [{"tiktok_username": "a"}], "tiktok_username", keep_existing=True)
+    assert "ignore-duplicates" in fake.calls[0][1], fake.calls
     print("crm_import: all checks passed")
 
 

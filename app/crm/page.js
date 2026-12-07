@@ -13,7 +13,7 @@ const pageSize = 100;
 async function loadAll() {
   const rows = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from("creator_summary").select("*").range(from, from + 999);
+    const { data, error } = await supabase.from("creator_summary").select("*").order("id").range(from, from + 999);
     if (error) throw error;
     rows.push(...data);
     if (data.length < 1000) return rows;
@@ -23,7 +23,7 @@ async function loadAll() {
 function Directory() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
-  const [filters, setFilters] = useState({ q: "", niche: "", tier: "", pic: "", minFollowers: null, worked: "all" });
+  const [filters, setFilters] = useState({ q: "", niche: "", tier: "", pic: "", style: "", minFollowers: null, maxFollowers: null, worked: "all" });
   const [sort, setSort] = useState("followers");
   const [shown, setShown] = useState(pageSize);
 
@@ -36,7 +36,7 @@ function Directory() {
   const set = (key) => (event) => {
     const value = event.target.value;
     setShown(pageSize);
-    setFilters((current) => ({ ...current, [key]: key === "minFollowers" ? (value === "" ? null : Number(value)) : value }));
+    setFilters((current) => ({ ...current, [key]: key.endsWith("Followers") ? (value === "" ? null : Number(value)) : value }));
   };
 
   if (error) return <p className="notice">Could not load creators: {error}</p>;
@@ -86,6 +86,17 @@ function Directory() {
         <label>
           Min TikTok followers
           <input type="number" min="0" step="1000" value={filters.minFollowers ?? ""} onChange={set("minFollowers")} placeholder="0" />
+        </label>
+        <label>
+          Content style
+          <select value={filters.style} onChange={set("style")}>
+            <option value="">Any style</option>
+            {options.styles.map((item) => <option key={item}>{item}</option>)}
+          </select>
+        </label>
+        <label>
+          Max TikTok followers
+          <input type="number" min="0" step="1000" value={filters.maxFollowers ?? ""} onChange={set("maxFollowers")} placeholder="Any" />
         </label>
         <label>
           Sort
