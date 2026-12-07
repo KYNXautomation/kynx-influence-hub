@@ -1,0 +1,118 @@
+-- KYNX creator database. Paste into Supabase: SQL Editor > New query > Run.
+-- Safe to run again: it only creates what is missing.
+-- Only Google accounts listed in `staff` can read or write anything (row-level security).
+
+create table if not exists staff (
+  email text primary key,
+  role text not null default 'specialists'
+);
+
+create table if not exists creators (
+  id uuid primary key default gen_random_uuid(),
+  tiktok_username text unique not null,
+  name text,
+  tiktok_url text,
+  tiktok_followers bigint,
+  ig_url text,
+  ig_followers bigint,
+  fb_url text,
+  fb_followers bigint,
+  tier text,
+  niche text[] not null default '{}',
+  content_style text,
+  rate_tt_video numeric,
+  contact text,
+  response_speed text,
+  pic text,
+  remarks text,
+  followers_checked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists campaigns (
+  id uuid primary key default gen_random_uuid(),
+  name text unique not null,
+  brand text,
+  objective text,
+  start_date date,
+  end_date date,
+  status text
+);
+
+create table if not exists creator_campaigns (
+  id uuid primary key default gen_random_uuid(),
+  creator_id uuid not null references creators(id) on delete cascade,
+  campaign_id uuid not null references campaigns(id) on delete cascade,
+  platform text,
+  pic text,
+  stage text,
+  progress text,
+  risk_level text,
+  deliverables_required int,
+  deliverables_completed int,
+  creator_cost numeric,
+  draft_due date,
+  post_due date,
+  post_date date,
+  unique (creator_id, campaign_id)
+);
+
+create table if not exists lists (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  created_by text default (auth.jwt() ->> 'email'),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists list_items (
+  list_id uuid not null references lists(id) on delete cascade,
+  creator_id uuid not null references creators(id) on delete cascade,
+  primary key (list_id, creator_id)
+);
+
+create or replace function touch_updated_at() returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+
+drop trigger if exists creators_touch on creators;
+create trigger creators_touch before update on creators for each row execute function touch_updated_at();
+
+-- Every tracker row in the Lark export is POSTED, so any campaign row means the creator worked with KYNX.
+create or replace view creator_summary with (security_invoker = on) as
+select c.*,
+  coalesce(h.n, 0)::int as campaign_count,
+  coalesce(h.n, 0) > 0 as worked_with_us
+from creators c
+left join (select creator_id, count(*) as n from creator_campaigns group by creator_id) h on h.creator_id = c.id;
+
+create or replace function is_staff() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from staff where lower(email) = lower(auth.jwt() ->> 'email'));
+$$;
+revoke execute on function is_staff() from public, anon;
+grant execute on function is_staff() to authenticated;
+
+alter table staff enable row level security;
+alter table creators enable row level security;
+alter table campaigns enable row level security;
+alter table creator_campaigns enable row level security;
+alter table lists enable row level security;
+alter table list_items enable row level security;
+
+drop policy if exists staff_read on staff;
+create policy staff_read on staff for select to authenticated using (is_staff());
+
+do $$
+declare t text;
+begin
+  foreach t in array array['creators', 'campaigns', 'creator_campaigns', 'lists', 'list_items'] loop
+    execute format('drop policy if exists staff_all on %I', t);
+    execute format('create policy staff_all on %I for all to authenticated using (is_staff()) with check (is_staff())', t);
+  end loop;
+end $$;
+
+-- Add staff once (real Gmail addresses, lowercase):
+-- insert into staff (email, role) values ('name@gmail.com', 'admin'), ('other@gmail.com', 'finance') on conflict (email) do update set role = excluded.role;
