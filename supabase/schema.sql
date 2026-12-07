@@ -116,3 +116,10 @@ end $$;
 
 -- Add staff once (real Gmail addresses, lowercase):
 -- insert into staff (email, role) values ('name@gmail.com', 'admin'), ('other@gmail.com', 'finance') on conflict (email) do update set role = excluded.role;
+
+-- TikTok follower refresh: run this block once, after deploying the Edge Function "tiktok-followers"
+-- with "Verify JWT" turned off (it only refreshes follower counts and takes no input).
+-- create extension if not exists pg_cron;
+-- create extension if not exists pg_net;
+-- select cron.schedule('tiktok-followers', '0 */3 * * *',
+--   $$ select net.http_post(url := 'https://qbihptzuxlmzwsovjcrm.supabase.co/functions/v1/tiktok-followers', timeout_milliseconds := 150000) $$);
