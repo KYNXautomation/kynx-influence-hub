@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import { RoleProvider } from "../components/RoleProvider";
-import { ChatBot } from "../components/ChatBot";
 import "./globals.css";
 import "./glow.css";
 
@@ -30,7 +29,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="dark" className={`${manrope.variable} ${poppins.variable}`}>
-      <body><RoleProvider>{children}<ChatBot /></RoleProvider></body>
+      <body><RoleProvider>{children}</RoleProvider></body>
     </html>
   );
 }

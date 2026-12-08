@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Workspace } from "../../../components/Workspace";
-import { useGoogleUser } from "../../../lib/googleAuth";
+import { useStaffSession } from "../../../lib/supabase";
 import { cleanCampaigns, platformOptions } from "../../../lib/campaignRules";
 import { campaignPath, loadAllCampaigns, saveCampaigns } from "../../../lib/openCampaigns";
 import { shrinkPhoto } from "../../../lib/photo";
@@ -71,9 +71,10 @@ function CampaignForm({ item, onDone, onCancel }) {
   );
 }
 
-// Staff edit the campaigns shown on the public Campaigns page; they are stored in n8n so visitors see them.
+// Staff edit the campaigns shown on the public Campaigns page; they are stored in Supabase (open_campaigns) so visitors see them.
 export default function OpenCampaignsAdmin() {
-  const { user } = useGoogleUser();
+  // Waits for the Supabase staff session: without it only published campaigns would load.
+  const { session } = useStaffSession();
   const [items, setItems] = useState(null);
   const [editing, setEditing] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -81,11 +82,11 @@ export default function OpenCampaignsAdmin() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    if (!user || items) return;
-    loadAllCampaigns(user.credential)
+    if (!session || items) return;
+    loadAllCampaigns()
       .then((data) => setItems(data.campaigns))
       .catch((reason) => setNotice(`Could not load campaigns: ${reason.message}`));
-  }, [user, items]);
+  }, [session, items]);
 
   function change(next) {
     setItems(next);
@@ -96,7 +97,7 @@ export default function OpenCampaignsAdmin() {
   async function save() {
     setBusy(true);
     try {
-      const data = await saveCampaigns(user.credential, items);
+      const data = await saveCampaigns(items);
       setDirty(false);
       setNotice(`Saved ${data.count} campaign${data.count === 1 ? "" : "s"}. The website shows the published ones.`);
     } catch (reason) {

@@ -1,6 +1,6 @@
 -- KYNX creator database. Paste into Supabase: SQL Editor > New query > Run.
 -- Safe to run again: it only creates what is missing.
--- Only Google accounts listed in `staff` can read or write anything (row-level security).
+-- Only Google accounts listed in `staff` can read or write anything (row-level security), except that visitors read published open_campaigns.
 
 create table if not exists staff (
   email text primary key,
@@ -70,6 +70,20 @@ create table if not exists list_items (
   creator_id uuid not null references creators(id) on delete cascade,
   primary key (list_id, creator_id)
 );
+
+-- Campaigns on the public Campaigns page, edited by staff on /workspace/open-campaigns (data: the shape lib/campaignRules.js checks).
+create table if not exists open_campaigns (
+  id text primary key,
+  position int not null default 0,
+  published boolean not null default false,
+  data jsonb not null,
+  -- An uploaded poster is kept inside data; this keeps one campaign under about 500 KB.
+  constraint open_campaigns_size check (pg_column_size(data) < 500000)
+);
+alter table open_campaigns enable row level security;
+-- Visitors (not signed in) read published campaigns only; staff read and change all of them (staff_all below).
+drop policy if exists open_campaigns_public on open_campaigns;
+create policy open_campaigns_public on open_campaigns for select to anon, authenticated using (published);
 
 create or replace function touch_updated_at() returns trigger language plpgsql as $$
 begin
@@ -166,7 +180,7 @@ create policy staff_admin on staff for all to authenticated using (is_admin()) w
 do $$
 declare t text;
 begin
-  foreach t in array array['creators', 'campaigns', 'creator_campaigns', 'lists', 'list_items'] loop
+  foreach t in array array['creators', 'campaigns', 'creator_campaigns', 'lists', 'list_items', 'open_campaigns'] loop
     execute format('drop policy if exists staff_all on %I', t);
     execute format('create policy staff_all on %I for all to authenticated using (is_staff()) with check (is_staff())', t);
   end loop;
@@ -174,7 +188,9 @@ end $$;
 
 -- New Supabase projects may not expose new tables to the API; row-level security above still decides what each row shows.
 grant usage on schema public to authenticated, service_role;
-grant select, insert, update, delete on staff, creators, campaigns, creator_campaigns, lists, list_items to authenticated, service_role;
+grant usage on schema public to anon;
+grant select, insert, update, delete on staff, creators, campaigns, creator_campaigns, lists, list_items, open_campaigns to authenticated, service_role;
+grant select on open_campaigns to anon;
 grant select on creator_summary to authenticated, service_role;
 notify pgrst, 'reload schema';
 

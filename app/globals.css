@@ -1154,35 +1154,6 @@ img.avatar { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px color-mix(in srgb, va
 @media (max-width: 980px) { .collab-body { grid-template-columns: 1fr; } }
 .collab-case > .text-link { justify-self: start; }
 
-/* Chatbot (components/ChatBot.js) */
-.chatbot { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: grid; justify-items: end; gap: 12px; font-family: var(--body); }
-.chatbot { grid-template-columns: auto auto; align-items: end; }
-.chatbot-panel { grid-column: 1 / -1; justify-self: end; }
-.chatbot-toggle { grid-column: 2; width: 60px; height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 500 30px/1 var(--display); box-shadow: var(--shadow-2); cursor: pointer; transition: transform 0.15s var(--ease); }
-.chatbot-tooltip { grid-column: 1; align-self: center; max-width: 220px; margin: 0; padding: 10px 14px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px 14px 4px 14px; box-shadow: var(--shadow-2); font-size: 15px; line-height: 1.4; }
-.chatbot-avatar { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 700 16px var(--display); }
-.chatbot-title { display: grid; flex: 1; margin-left: 10px; line-height: 1.2; }
-.chatbot-title small { color: var(--muted); font: 400 12px var(--body); }
-.chatbot-starters { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 4px; }
-.chatbot-starters button { padding: 8px 12px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--text); font: 500 13px var(--body); cursor: pointer; transition: background-color 0.2s var(--ease); }
-.chatbot-starters button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.chatbot-starters button:focus-visible { outline: none; box-shadow: var(--ring); }
-.chatbot-toggle:hover { transform: translateY(-2px); }
-.chatbot-toggle:active { transform: translateY(0) scale(0.97); }
-.chatbot-toggle:focus-visible, .chatbot-close:focus-visible { outline: none; box-shadow: var(--ring); }
-.chatbot-panel { width: min(360px, calc(100vw - 32px)); height: min(520px, calc(100vh - 120px)); display: grid; grid-template-rows: auto 1fr auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-2); overflow: hidden; }
-.chatbot-panel header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); font-family: var(--display); }
-.chatbot-close { width: 32px; height: 32px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
-.chatbot-close:hover { color: var(--text); background: var(--line); }
-.chatbot-log { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-.chatbot-msg { max-width: 85%; margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.chatbot-msg.bot { align-self: flex-start; background: var(--panel-strong); border: 1px solid var(--line); }
-.chatbot-msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
-.chatbot-msg.typing { color: var(--muted); }
-.chatbot-panel form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-.chatbot-panel form { align-items: flex-end; }
-.chatbot-panel textarea { flex: 1; min-width: 0; resize: none; field-sizing: content; min-height: 40px; max-height: 120px; overflow-y: auto; font: inherit; line-height: 1.4; }
-@media (max-width: 640px) { .chatbot { right: 16px; bottom: 16px; } .chatbot-tooltip { display: none; } }
 
 /* Talents page: near-deadline and overdue bookings stand out. */
 .talent-campaign .who { display: flex; align-items: center; gap: 12px; }
@@ -1407,8 +1378,6 @@ td { font-size: 14.5px; }
 
 /* Google sign-in (lib/googleAuth.js). */
 .google-button { display: grid; gap: 8px; justify-items: start; min-height: 44px; }
-.chatbot-signin { display: grid; gap: 12px; padding: 16px; }
-.chatbot-signin p { margin: 0; font-size: 14px; color: var(--muted); }
 
 /* Ongoing campaigns: tall posters (components/CampaignPosters.js). */
 .home-campaigns { padding-top: 16px; padding-bottom: 56px; border-top: 1px solid var(--line); }
@@ -1448,30 +1417,3 @@ td { font-size: 14.5px; }
 .collab-admin-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 .collab-admin-row > span:first-child { display: grid; gap: 2px; }
 
-/* Admin automations (app/workspace/automations/page.js). */
-.automation-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-.automation-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; min-width: 0; }
-.automation-grid h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
-.automation-grid h3 { margin: 24px 0 8px; font-size: 16px; }
-.automation-list { list-style: none; margin: 12px 0 0; padding: 0; }
-.automation-list li { padding: 12px 0; border-top: 1px solid var(--line); }
-.automation-list .button-row { align-items: center; }
-.flow-pick { display: grid; gap: 6px; margin: 16px 0 12px; }
-.flow-pick select { width: 100%; min-width: 0; }
-.flow-map { max-height: 480px; overflow: auto; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 20px 20px var(--bg); }
-.flow-map:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.flow-map svg { position: absolute; inset: 0; }
-.flow-map path { fill: none; stroke: var(--faint); stroke-width: 1.5; }
-.flow-map ul { list-style: none; margin: 0; padding: 0; }
-.flow-step { position: absolute; display: grid; align-content: center; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); }
-.flow-step strong, .flow-step small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flow-step strong { font-size: 13px; }
-.flow-step small { color: var(--muted); font-size: 11px; }
-.flow-step.trigger { border-left: 4px solid var(--accent); }
-.flow-step.off { border-style: dashed; background: var(--bg); color: var(--muted); }
-.flow-step.failed { border: 2px solid #d43c3c; }
-.grok-panel { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 12px; height: min(680px, calc(100vh - 40px)); }
-.grok-panel .chatbot-log { flex: 1; min-height: 0; padding: 12px 0; }
-.grok-panel form { display: grid; gap: 8px; }
-.grok-panel textarea { width: 100%; resize: none; font: inherit; }
-@media (max-width: 1280px) { .automation-grid { grid-template-columns: minmax(0, 1fr); } .grok-panel { position: static; height: 520px; } }
