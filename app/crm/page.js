@@ -139,7 +139,14 @@ function Directory() {
                 <td>{formatCount(row.tiktok_followers)}</td>
                 <td>{formatCount(row.ig_followers)}</td>
                 <td>{row.tier || "—"}</td>
-                <td>{row.niche?.length ? row.niche.join(", ") : "—"}</td>
+                <td>
+                  {row.niche?.length > 1 ? (
+                    <details className="niche-more">
+                      <summary>{row.niche[0]} +{row.niche.length - 1}</summary>
+                      <ul>{row.niche.map((item) => <li key={item}>{item}</li>)}</ul>
+                    </details>
+                  ) : row.niche?.[0] || "—"}
+                </td>
                 <td>{row.pic || "—"}</td>
                 <td>{row.campaign_count}<div className="handle">{row.rate_tt_video ? formatRate(row.rate_tt_video) : "No rate"}</div></td>
               </tr>
