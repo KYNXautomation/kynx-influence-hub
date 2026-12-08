@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Workspace } from "../../components/Workspace";
 import { Avatar } from "../../components/Avatar";
+import { CrmHistory } from "../../components/CrmHistory";
 import { useRole } from "../../components/RoleProvider";
 import { useLedger } from "../../lib/useLedger";
 import { canSeeRecord, roleById } from "../../lib/roles";
@@ -107,6 +108,7 @@ export default function HomePage() {
               <div className="actions"><Link href={creatorPath(record.id)}>Open</Link></div>
             </article>
           ))}
+          <CrmHistory tiktok={creator.tiktok} title="Past campaigns with KYNX" />
         </div>
       ) : (
         <div className="campaign-list">

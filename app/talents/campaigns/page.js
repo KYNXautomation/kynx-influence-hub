@@ -8,6 +8,8 @@ import { useLedger } from "../../../lib/useLedger";
 import { useTalents } from "../../../lib/useTalents";
 import { presentTalent } from "../../../lib/talents";
 import { campaignPath, creatorPath } from "../../../lib/paths";
+import { CrmHistory } from "../../../components/CrmHistory";
+import { creators } from "../../../lib/model";
 import { formatDate, formatFollowers, formatNumber, formatRate } from "../../../lib/format";
 
 function CampaignList({ title, rows, empty }) {
@@ -96,6 +98,7 @@ export default function TalentCampaignsPage() {
 
       <CampaignList title="Ongoing campaigns" rows={ongoing} empty={`${talent.name} is not on an ongoing campaign right now.`} />
       <CampaignList title="Past campaigns" rows={past} empty="No finished or dropped campaigns yet." />
+      <CrmHistory tiktok={creators.find((item) => item.id === saved.creatorId)?.tiktok} title="All campaigns with KYNX (creator database)" />
     </Workspace>
   );
 }
