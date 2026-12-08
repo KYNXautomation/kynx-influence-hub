@@ -183,7 +183,8 @@ notify pgrst, 'reload schema';
 
 -- TikTok refresh (followers, tier, profile picture): run this block once, after deploying the Edge Function "tiktok-followers"
 -- with "Verify JWT" turned off (it takes no input). Running it again replaces the schedule.
+-- The dashboard may give the function its own name (live: swift-task); the URL below must use that name.
 -- create extension if not exists pg_cron;
 -- create extension if not exists pg_net;
 -- select cron.schedule('tiktok-followers', '*/20 * * * *',
---   $$ select net.http_post(url := 'https://qbihptzuxlmzwsovjcrm.supabase.co/functions/v1/tiktok-followers', timeout_milliseconds := 150000) $$);
+--   $$ select net.http_post(url := 'https://qbihptzuxlmzwsovjcrm.supabase.co/functions/v1/swift-task', timeout_milliseconds := 150000) $$);
