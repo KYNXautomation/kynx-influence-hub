@@ -7,11 +7,11 @@ import { roleById, specialists, staffRoles } from "../../../lib/roles";
 import { talentManagers } from "../../../lib/talents";
 import { supabase } from "../../../lib/supabase";
 
-// Names offered for each role's person field; a new name can be typed too.
+// Every role can have a name. For specialists and talent managers it also opens their own list, so names are suggested.
 const names = { specialists, talents: talentManagers };
 
 function NameInput({ role, ...props }) {
-  if (!names[role]) return <input {...props} disabled placeholder="—" />;
+  if (!names[role]) return <input {...props} placeholder="Name" />;
   return (
     <>
       <input {...props} list={`names-${role}`} placeholder="Name" />
@@ -49,7 +49,7 @@ function StaffList({ me }) {
     const data = new FormData(form);
     const email = String(data.get("email") || "").trim().toLowerCase();
     if (!email) return;
-    const person = names[role] ? String(data.get("person") || "").trim() || null : null;
+    const person = String(data.get("person") || "").trim() || null;
     run(supabase.from("staff").insert({ email, role, person }), `${email} can now sign in as ${roleById(role).label}.`).then((ok) => ok && form.reset());
   }
 
@@ -90,7 +90,7 @@ function StaffList({ me }) {
               <tr key={`${row.email}-${row.person}`}>
                 <td>{row.email}{self ? " (you)" : ""}</td>
                 <td>
-                  <select aria-label={`Role for ${row.email}`} value={row.role} disabled={self} onChange={(event) => update(row.email, { role: event.target.value, person: names[event.target.value] ? row.person : null })}>
+                  <select aria-label={`Role for ${row.email}`} value={row.role} disabled={self} onChange={(event) => update(row.email, { role: event.target.value })}>
                     {staffRoles.map((id) => <option key={id} value={id}>{roleById(id).label}</option>)}
                   </select>
                 </td>
