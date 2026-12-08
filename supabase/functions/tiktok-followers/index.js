@@ -3,7 +3,7 @@
 // Runs every 3 hours from pg_cron (see the schedule block at the end of supabase/schema.sql).
 // Reading TikTok pages this way is against TikTok's terms; KYNX accepted that for its own creators.
 
-// 60 a run keeps it under the 150-second function limit; every 3 hours covers about 2,300 creators in 5 days.
+// 60 a run keeps it under the 150-second function limit; every 3 hours covers about 2,700 creators in 6 days.
 const perRun = 60;
 const pauseMs = 1500;
 // Stop well before the 150-second limit even when TikTok is slow.
@@ -12,6 +12,12 @@ const budgetMs = 120_000;
 export function parseFollowers(html) {
   const match = /"followerCount":(\d+)/.exec(html || "");
   return match ? Number(match[1]) : null;
+}
+
+// The tier bands the Lark sheets used: under 10K Nano, under 50K Micro, under 100K Mid, under 1M Macro, else Mega.
+export function tierFor(followers) {
+  if (followers == null) return null;
+  return followers < 10_000 ? "Nano" : followers < 50_000 ? "Micro" : followers < 100_000 ? "Mid" : followers < 1_000_000 ? "Macro" : "Mega";
 }
 
 async function refresh() {
@@ -39,6 +45,7 @@ async function refresh() {
     const patch = { followers_checked_at: new Date().toISOString() };
     if (followers !== null) {
       patch.tiktok_followers = followers;
+      patch.tier = tierFor(followers);
       updated++;
     }
     await fetch(`${url}/rest/v1/creators?id=eq.${creator.id}`, { method: "PATCH", headers, body: JSON.stringify(patch) });

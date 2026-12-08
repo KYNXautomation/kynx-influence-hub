@@ -3,7 +3,7 @@
 Run:   python -I scripts/crm_import.py "C:/path/KYNX Internal CRM v2.xlsx"
 Needs: $env:SUPABASE_SERVICE_KEY set in your own terminal (the Supabase secret key). Never put it in a file.
 Check: python -I scripts/crm_import.py --check
-Safe to run again: creators already in the database are left as staff edited them; only new ones are added.
+Safe to run again: creators already in the database keep what staff entered; only empty fields are filled in.
 """
 
 import os
@@ -162,7 +162,34 @@ def build_rows(wb):
             "post_due": parse_date(r.get("Post Due Date")),
             "post_date": parse_date(r.get("Post Date")),
         }
+
+    # The pitching sheet and the auto tracker fill gaps the master list leaves (niche, tier, followers, rate, PIC), never overwrite it.
+    for sheet, user_col in (("KOL_PITCHING", "TikTok Username (Auto)"), ("CAMPAIGN_KOL_TRACKER_AUTO", "KOL Username")):
+        if sheet not in wb.sheetnames:
+            continue
+        for r in table(wb[sheet], 2, 3):
+            username = norm_username(r.get(user_col))
+            if not username:
+                continue
+            creator = creators.setdefault(username, {"tiktok_username": username, "niche": []})
+            pic = text_or_none(r.get("PIC"))
+            found = {
+                "niche": [part.strip() for part in str(r.get("Content Niche") or "").split(",") if part.strip()],
+                "tier": text_or_none(r.get("Tier (Auto)") or r.get("Tier")),
+                "tiktok_followers": parse_count(r.get("Followers")),
+                "rate_tt_video": parse_money(r.get("Rate") or r.get("Creator Cost (= Rate)")),
+                "pic": pic.title() if pic and pic.isupper() else pic,
+                "tiktok_url": text_or_none(r.get("TikTok Link")),
+            }
+            for name, value in found.items():
+                if value and not creator.get(name):
+                    creator[name] = value
     return list(creators.values()), list(campaigns.values()), list(history.values())
+
+
+def blanks(existing, fresh):
+    """The fields of fresh that are empty in existing: what a re-run may fill without touching staff edits."""
+    return {name: value for name, value in fresh.items() if name != "tiktok_username" and value not in (None, "", []) and existing.get(name) in (None, "", [])}
 
 
 def upsert(session, table_name, rows, key, keep_existing=False):
@@ -195,12 +222,23 @@ def run(path):
     session = requests.Session()
     session.headers.update({"apikey": key, "Authorization": f"Bearer {key}"})
     added = upsert(session, "creators", creators, "tiktok_username", keep_existing=True)
-    creator_ids = {}
+    stored = {}
     for start in range(0, 100_000, 1000):
-        page = session.get(f"{URL}/rest/v1/creators", params={"select": "id,tiktok_username", "order": "id", "offset": start, "limit": 1000}).json()
-        creator_ids.update({row["tiktok_username"]: row["id"] for row in page})
+        page = session.get(f"{URL}/rest/v1/creators", params={"select": ",".join(["id"] + fields), "order": "id", "offset": start, "limit": 1000}).json()
+        stored.update({row["tiktok_username"]: row for row in page})
         if len(page) < 1000:
             break
+    creator_ids = {username: row["id"] for username, row in stored.items()}
+
+    # Fill empty fields of creators already in the database, one bulk upsert per set of fields.
+    groups = {}
+    for row in creators:
+        patch = blanks(stored.get(row["tiktok_username"], {}), row)
+        if patch:
+            groups.setdefault(tuple(sorted(patch)), []).append({"tiktok_username": row["tiktok_username"], **patch})
+    filled = sum(len(rows) for rows in groups.values())
+    for rows in groups.values():
+        upsert(session, "creators", rows, "tiktok_username")
     campaign_fields = ["name", "brand", "objective", "start_date", "end_date", "status"]
     campaign_ids = {row["name"]: row["id"] for row in upsert(session, "campaigns", [{f: c.get(f) for f in campaign_fields} for c in campaigns], "name")}
     links = []
@@ -211,7 +249,7 @@ def run(path):
         links.append(link)
     upsert(session, "creator_campaigns", links, "creator_id,campaign_id")
     worked = len({row["username"] for row in history})
-    print(f"new creators {len(added)} (existing ones kept as staff left them)")
+    print(f"new creators {len(added)}, existing creators with empty fields filled {filled} (staff entries kept)")
     print(f"creators {len(creator_ids)} (worked with us {worked}, pitched only {len(creator_ids) - worked}), campaigns {len(campaign_ids)}, history rows {len(links)}")
 
 
@@ -253,6 +291,20 @@ def check():
         def post(self, url, params=None, json=None, headers=None):
             self.calls.append((url, (headers or {}).get("Prefer", "")))
             return type("R", (), {"status_code": 201, "json": lambda self: [], "text": ""})()
+
+    pitch = wb.create_sheet("KOL_PITCHING")
+    pitch.append(["note"])
+    pitch.append(["PIC", "TikTok Username (Auto)", "Followers", "Tier (Auto)", "Content Niche", "Rate"])
+    pitch.append(["ANNIE", "marcuzjtrinidad", 207600, "Mid", "POV / Skit", "need rate"])
+    pitch.append(["NISHA", "gutomdiaries", 1, "Nano", "Gaming", 1])
+    pitch.append(["ANGEL", "newkol", "27K", "Micro", "Lifestyle", "8,000"])
+    creators, _, _ = build_rows(wb)
+    by = {c["tiktok_username"]: c for c in creators}
+    assert by["marcuzjtrinidad"]["niche"] == ["POV / Skit"] and by["marcuzjtrinidad"]["pic"] == "Annie" and by["marcuzjtrinidad"]["tiktok_followers"] == 207600
+    assert by["marcuzjtrinidad"].get("rate_tt_video") is None
+    assert by["gutomdiaries"]["niche"] == ["Lifestyle", "Food"] and by["gutomdiaries"]["pic"] == "Andrea" and by["gutomdiaries"]["tiktok_followers"] == 124500
+    assert by["newkol"]["rate_tt_video"] == 8000 and by["newkol"]["tier"] == "Micro"
+    assert blanks({"niche": [], "pic": "Cyrus", "tier": None}, {"tiktok_username": "a", "niche": ["Food"], "pic": "Annie", "tier": "Mid", "remarks": None}) == {"niche": ["Food"], "tier": "Mid"}
 
     fake = FakeSession()
     upsert(fake, "creators", [{"tiktok_username": "a"}], "tiktok_username", keep_existing=True)

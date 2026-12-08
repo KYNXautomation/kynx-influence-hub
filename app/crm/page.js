@@ -113,16 +113,15 @@ function Directory() {
         {matches.length} {matches.length === 1 ? "creator" : "creators"} · <Link href="/crm/lists">Saved lists</Link>
       </p>
       {matches.length === 0 ? <p className="empty">No creators match these filters.</p> : (
-        <table className="roster cols-7">
+        <table className="roster cols-6">
           <thead>
             <tr>
               <th>Creator</th>
               <th>TikTok</th>
-              <th>Instagram</th>
               <th>Tier</th>
               <th>Niche</th>
               <th>PIC</th>
-              <th>Campaigns · rate</th>
+              <th>Rate</th>
             </tr>
           </thead>
           <tbody>
@@ -143,7 +142,6 @@ function Directory() {
                   </span>
                 </td>
                 <td>{formatCount(row.tiktok_followers)}</td>
-                <td>{formatCount(row.ig_followers)}</td>
                 <td>{row.tier || "—"}</td>
                 <td>
                   {row.niche?.length > 1 ? (
@@ -154,7 +152,7 @@ function Directory() {
                   ) : row.niche?.[0] || "—"}
                 </td>
                 <td>{row.pic || "—"}</td>
-                <td>{row.campaign_count}<div className="handle">{row.rate_tt_video ? formatRate(row.rate_tt_video) : "No rate"}</div></td>
+                <td>{row.rate_tt_video ? formatRate(row.rate_tt_video) : "—"}</td>
               </tr>
             ))}
           </tbody>
