@@ -36,7 +36,7 @@ function TalentForm({ talent, standalone, canAssign, onSave, onCancel, onRemove 
     for (const [key] of rateChannels) {
       const value = draft.rates[key] === "" ? 0 : Number(draft.rates[key]);
       if (!Number.isFinite(value) || value < 0) {
-        setError("Rates need a number, like 8000.");
+        setError("The rate needs a number, like 8000.");
         return;
       }
       rates[key] = Math.round(value);
@@ -86,7 +86,7 @@ function TalentForm({ talent, standalone, canAssign, onSave, onCancel, onRemove 
         On leave
       </label>
       {rateChannels.map(([key, label]) => (
-        <label key={key}>{label} rate (₱)<input inputMode="numeric" value={draft.rates[key]} onChange={(event) => updateRate(key, event.target.value)} /></label>
+        <label key={key}>{label}<input inputMode="numeric" value={draft.rates[key]} onChange={(event) => updateRate(key, event.target.value)} /></label>
       ))}
       <label>Email<input type="email" value={draft.email} onChange={(event) => update("email", event.target.value)} /></label>
       <label>Phone<input value={draft.phone} onChange={(event) => update("phone", event.target.value)} /></label>
