@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Workspace } from "../../components/Workspace";
 import { Avatar } from "../../components/Avatar";
+import { Icon } from "../../components/SocialLinks";
 import { useRole } from "../../components/RoleProvider";
 import { useLedger } from "../../lib/useLedger";
 import { useTalents } from "../../lib/useTalents";
@@ -262,6 +263,13 @@ export default function TalentsPage() {
                     <span className="meta">
                       {talent.handle ? `@${talent.handle} · ` : ""}{talent.niche}{talent.followers ? ` · ${formatFollowers(talent.followers)}` : ""}
                     </span>
+                    {talent.socials.length ? (
+                      <span className="crm-socials">
+                        {talent.socials.map(([key, label, url]) => (
+                          <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={`${label} of ${talent.name}`} title={label}><Icon name={key} size={16} /></a>
+                        ))}
+                      </span>
+                    ) : null}
                   </span>
                 </span>
                 <span className="talent-tags">
@@ -276,7 +284,7 @@ export default function TalentsPage() {
                 </span>
                 <span>
                   <strong>{talent.rates.tiktok ? formatPeso(talent.rates.tiktok) : "No rate"}</strong>
-                  <span className="meta">TikTok rate · {manager === "all" ? talent.manager : `${talent.campaigns.length} campaigns`}</span>
+                  <span className="meta">Rate · {manager === "all" ? talent.manager : `${talent.campaigns.length} campaigns`}</span>
                 </span>
                 <Link
                   className="ghost talent-campaigns-button"
