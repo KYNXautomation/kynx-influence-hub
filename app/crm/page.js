@@ -129,10 +129,13 @@ function Directory() {
               <tr key={row.id}>
                 <td>
                   <span className="who">
-                    <Avatar name={row.name || row.tiktok_username} src={row.avatar_url || ""} />
+                    <span className="avatar-wrap">
+                      <Avatar name={row.name || row.tiktok_username} src={row.avatar_url || ""} />
+                      {row.worked_with_us ? null : <span className="pitched-badge" tabIndex={0} role="img" aria-label="Pitched only" data-tip="Pitched only">!</span>}
+                    </span>
                     <span>
                       <Link href={`/crm/view?id=${row.id}`}><b>{row.name || `@${row.tiktok_username}`}</b></Link>
-                      <span className="handle">@{row.tiktok_username}{row.worked_with_us ? "" : " · pitched only"}</span>
+                      <span className="handle">@{row.tiktok_username}</span>
                       <span className="crm-socials">
                         {socialLinks(row).map(([key, label, url]) => (
                           <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={`${label} of ${row.name || row.tiktok_username}`} title={label}><Icon name={key} size={16} /></a>

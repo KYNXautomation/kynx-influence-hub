@@ -267,6 +267,10 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 table { width: 100%; border-collapse: collapse; }
 .staff-scroll { overflow-x: auto; }
 .niche-more { position: relative; }
+.avatar-wrap { position: relative; display: inline-flex; flex: none; }
+.pitched-badge { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; line-height: 1; background: #f5b942; color: #1a1205; box-shadow: 0 0 0 2px var(--bg); cursor: help; }
+.pitched-badge::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: var(--panel-strong); border: 1px solid var(--line); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s ease; }
+.pitched-badge:hover::after, .pitched-badge:focus-visible::after { opacity: 1; }
 .crm-socials { display: flex; gap: 10px; margin-top: 4px; }
 .crm-socials a { color: var(--muted); display: inline-flex; padding: 2px; }
 .crm-socials a:hover, .crm-socials a:focus-visible { color: var(--accent); }
