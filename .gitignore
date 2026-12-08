@@ -4,3 +4,4 @@ out
 data/*.sqlite
 data/*.sqlite-*
 data/*.sqlite-journal
+__pycache__/
