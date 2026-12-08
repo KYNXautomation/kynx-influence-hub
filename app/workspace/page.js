@@ -30,7 +30,7 @@ export default function HomePage() {
       <header className="page-head">
         <p className="eyebrow">{role === "admin" ? "Operations" : current.label}</p>
         <h1>
-          {role === "creators" ? `${creator.name.split(" ")[0]}, your campaigns.` : role === "finance" ? "Campaign money, then creator cost." : role === "specialists" ? "Your creators, from pitch to post." : "Pitch. Approve. Post."}
+          {role === "creators" ? `${creator.firstName || creator.name.split(" ")[0]}, your campaigns.` : role === "finance" ? "Campaign money, then creator cost." : role === "specialists" ? "Your creators, from pitch to post." : "Pitch. Approve. Post."}
         </h1>
         <p className="lede">{current.detail}</p>
       </header>

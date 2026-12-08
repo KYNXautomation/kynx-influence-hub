@@ -191,8 +191,8 @@ export default function TalentsPage() {
   return (
     <Workspace active="/talents">
       <header className="page-head">
-        <p className="eyebrow">Talent management</p>
-        <h1>{manager === "all" ? "Every talent." : `${manager}’s talents.`}</h1>
+        <p className="eyebrow">Exclusive creators</p>
+        <h1>{manager === "all" ? "Every exclusive creator." : `${manager}’s exclusive creators.`}</h1>
         <p className="lede">Contracts, availability, rate cards, and contacts for each talent. Campaigns come straight from the live tracker.</p>
       </header>
 
