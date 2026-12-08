@@ -161,6 +161,12 @@ begin
   end loop;
 end $$;
 
+-- New Supabase projects may not expose new tables to the API; row-level security above still decides what each row shows.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on staff, creators, campaigns, creator_campaigns, lists, list_items to authenticated, service_role;
+grant select on creator_summary to authenticated, service_role;
+notify pgrst, 'reload schema';
+
 -- Add the first admin once here; after that, admins manage everyone on the site's Staff page:
 -- insert into staff (email, role) values ('name@gmail.com', 'admin') on conflict (email) do update set role = excluded.role;
 
