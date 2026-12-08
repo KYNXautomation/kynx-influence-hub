@@ -107,8 +107,50 @@ alter table creator_campaigns enable row level security;
 alter table lists enable row level security;
 alter table list_items enable row level security;
 
+-- Staff list, edited by admins on the site's Staff page. person pins a specialist or talent manager to their own name.
+alter table staff add column if not exists person text;
+do $$ begin
+  alter table staff add constraint staff_role check (role in ('admin', 'finance', 'talents', 'specialists'));
+exception when duplicate_object then null;
+end $$;
+
+create or replace function staff_clean() returns trigger language plpgsql as $$
+begin
+  new.email = lower(trim(new.email));
+  new.person = nullif(trim(new.person), '');
+  return new;
+end $$;
+drop trigger if exists staff_clean on staff;
+create trigger staff_clean before insert or update on staff for each row execute function staff_clean();
+
+create or replace function is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'provider', '') = 'google'
+    and exists (select 1 from staff where email = lower(auth.jwt() ->> 'email') and role = 'admin');
+$$;
+revoke execute on function is_admin() from public, anon;
+grant execute on function is_admin() to authenticated;
+
+-- Nobody locks the team out: an admin cannot remove or demote their own account, and the last admin always stays.
+create or replace function staff_guard() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op <> 'INSERT' and old.email = lower(coalesce(auth.jwt() ->> 'email', ''))
+    and (tg_op = 'DELETE' or new.role <> 'admin' or new.email <> old.email) then
+    raise exception 'You cannot remove or change your own account.';
+  end if;
+  if not exists (select 1 from staff where role = 'admin') then
+    raise exception 'Keep at least one admin.';
+  end if;
+  return null;
+end $$;
+drop trigger if exists staff_guard on staff;
+create trigger staff_guard after update or delete on staff for each row execute function staff_guard();
+
+-- Each person reads only their own row; admins read and change everyone.
 drop policy if exists staff_read on staff;
-create policy staff_read on staff for select to authenticated using (is_staff());
+create policy staff_read on staff for select to authenticated using (is_staff() and email = lower(auth.jwt() ->> 'email'));
+drop policy if exists staff_admin on staff;
+create policy staff_admin on staff for all to authenticated using (is_admin()) with check (is_admin());
 
 do $$
 declare t text;
@@ -119,8 +161,8 @@ begin
   end loop;
 end $$;
 
--- Add staff once (real Gmail addresses, lowercase):
--- insert into staff (email, role) values ('name@gmail.com', 'admin'), ('other@gmail.com', 'finance') on conflict (email) do update set role = excluded.role;
+-- Add the first admin once here; after that, admins manage everyone on the site's Staff page:
+-- insert into staff (email, role) values ('name@gmail.com', 'admin') on conflict (email) do update set role = excluded.role;
 
 -- TikTok follower refresh: run this block once, after deploying the Edge Function "tiktok-followers"
 -- with "Verify JWT" turned off (it only refreshes follower counts and takes no input).

@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { findStaff, useGoogleUser } from "../lib/googleAuth";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useGoogleUser } from "../lib/googleAuth";
+import { supabase, useStaffSession } from "../lib/supabase";
 import { creators } from "../lib/model";
 import { roleById } from "../lib/roles";
 import { talentManagers } from "../lib/talents";
@@ -19,17 +20,44 @@ export function RoleProvider({ children }) {
   const [talentManager, setTalentManager] = useState(talentManagers[0]);
   const [ready, setReady] = useState(false);
   const { user, ready: userReady } = useGoogleUser();
-  const email = user?.email || "";
+  const email = (user?.email || "").toLowerCase();
+  const credential = user?.credential || "";
+  const { ready: sessionReady, session } = useStaffSession();
+  const sessionEmail = (session?.user?.email || "").toLowerCase();
   const [checked, setChecked] = useState({ email: "", member: null });
+  const tried = useRef("");
 
+  // The Google token opens a Supabase session; the staff table (edited on the Staff page) gives the role.
   useEffect(() => {
-    if (!email) return undefined;
+    if (!email || !sessionReady) return undefined;
+    if (sessionEmail && sessionEmail !== email) {
+      supabase.auth.signOut();
+      return undefined;
+    }
+    if (!sessionEmail) {
+      if (tried.current === credential) return undefined;
+      tried.current = credential;
+      supabase.auth.signInWithIdToken({ provider: "google", token: credential }).then(({ error }) => {
+        if (!error) return;
+        console.error("Staff sign-in:", error.message);
+        setChecked({ email, member: null });
+      });
+      return undefined;
+    }
     let live = true;
-    findStaff(email).then((member) => live && setChecked({ email, member }));
+    supabase
+      .from("staff")
+      .select("role, person")
+      .eq("email", email)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) console.error("Staff list:", error.message);
+        if (live) setChecked({ email, member: data || null });
+      });
     return () => {
       live = false;
     };
-  }, [email]);
+  }, [email, credential, sessionReady, sessionEmail]);
 
   // The signed-in staff entry, null when there is none, or undefined while it is being checked.
   const account = !userReady ? undefined : !email ? null : checked.email === email ? checked.member : undefined;

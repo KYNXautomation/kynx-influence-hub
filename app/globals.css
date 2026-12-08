@@ -265,6 +265,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 }
 
 table { width: 100%; border-collapse: collapse; }
+.staff-scroll { overflow-x: auto; }
+.staff-table th, .staff-table td { padding: 10px 16px 10px 0; text-align: left; white-space: nowrap; }
+.staff-table tbody tr { border-top: 1px solid var(--line); }
 .roster {
   display: grid;
   width: 100%;
