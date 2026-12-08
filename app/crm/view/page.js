@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CrmGate } from "../../../components/CrmGate";
 import { supabase } from "../../../lib/supabase";
-import { formatCount, normUsername } from "../../../lib/crm";
+import { formatCount, normUsername, socialLinks } from "../../../lib/crm";
 import { formatDate, formatRate } from "../../../lib/format";
 import { href } from "../../../lib/paths";
 
@@ -175,9 +175,9 @@ function Profile({ id }) {
           </section>
           <section className="panel">
             <p>
-              <a href={creator.tiktok_url || `https://www.tiktok.com/@${creator.tiktok_username}`} target="_blank" rel="noreferrer">TikTok</a>
-              {creator.ig_url ? <> · <a href={creator.ig_url} target="_blank" rel="noreferrer">Instagram</a></> : null}
-              {creator.fb_url ? <> · <a href={creator.fb_url} target="_blank" rel="noreferrer">Facebook</a></> : null}
+              {socialLinks(creator).map(([key, label, url], index) => (
+                <span key={key}>{index ? " · " : ""}<a href={url} target="_blank" rel="noreferrer">{label}</a></span>
+              ))}
             </p>
             <p><b>Contact:</b> <span style={{ whiteSpace: "pre-line" }}>{creator.contact || "—"}</span></p>
             <p><b>Content style:</b> {creator.content_style || "—"} · <b>Response speed:</b> {creator.response_speed || "—"}</p>

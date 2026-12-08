@@ -267,6 +267,9 @@ input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible
 table { width: 100%; border-collapse: collapse; }
 .staff-scroll { overflow-x: auto; }
 .niche-more { position: relative; }
+.crm-socials { display: flex; gap: 10px; margin-top: 4px; }
+.crm-socials a { color: var(--muted); display: inline-flex; padding: 2px; }
+.crm-socials a:hover, .crm-socials a:focus-visible { color: var(--accent); }
 .niche-more summary { cursor: pointer; white-space: nowrap; }
 .niche-more ul { position: absolute; z-index: 5; margin: 6px 0 0; padding: 8px 12px; list-style: none; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
 .staff-table th, .staff-table td { padding: 10px 16px 10px 0; text-align: left; white-space: nowrap; }

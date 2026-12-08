@@ -5,7 +5,8 @@ import Link from "next/link";
 import { CrmGate } from "../../components/CrmGate";
 import { Avatar } from "../../components/Avatar";
 import { supabase } from "../../lib/supabase";
-import { filterCreators, formatCount, optionsFrom, sortCreators } from "../../lib/crm";
+import { filterCreators, formatCount, optionsFrom, socialLinks, sortCreators } from "../../lib/crm";
+import { Icon } from "../../components/SocialLinks";
 import { formatRate } from "../../lib/format";
 
 const pageSize = 100;
@@ -133,6 +134,11 @@ function Directory() {
                     <span>
                       <Link href={`/crm/view?id=${row.id}`}><b>{row.name || `@${row.tiktok_username}`}</b></Link>
                       <span className="handle">@{row.tiktok_username}{row.worked_with_us ? "" : " · pitched only"}</span>
+                      <span className="crm-socials">
+                        {socialLinks(row).map(([key, label, url]) => (
+                          <a key={key} href={url} target="_blank" rel="noreferrer" aria-label={`${label} of ${row.name || row.tiktok_username}`} title={label}><Icon name={key} size={16} /></a>
+                        ))}
+                      </span>
                     </span>
                   </span>
                 </td>
