@@ -129,7 +129,7 @@ function Directory() {
               <tr key={row.id}>
                 <td>
                   <span className="who">
-                    <Avatar name={row.name || row.tiktok_username} />
+                    <Avatar name={row.name || row.tiktok_username} src={row.avatar_url || ""} />
                     <span>
                       <Link href={`/crm/view?id=${row.id}`}><b>{row.name || `@${row.tiktok_username}`}</b></Link>
                       <span className="handle">@{row.tiktok_username}{row.worked_with_us ? "" : " · pitched only"}</span>

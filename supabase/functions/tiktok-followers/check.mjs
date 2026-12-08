@@ -1,6 +1,7 @@
 // Run: node supabase/functions/tiktok-followers/check.mjs
 import assert from "node:assert";
-import { parseFollowers, tierFor } from "./index.js";
+import fs from "node:fs";
+import { parseAvatar, parseFollowers, tierFor } from "./index.js";
 
 assert.equal(parseFollowers('<script>{"user":{},"stats":{"followerCount":192600,"heartCount":1}}</script>'), 192600);
 assert.equal(parseFollowers('"stats":{"followerCount":0}'), 0);
@@ -8,4 +9,13 @@ assert.equal(parseFollowers("<html>login</html>"), null);
 assert.equal(parseFollowers(""), null);
 assert.deepEqual([9_999, 10_000, 49_999, 50_000, 99_999, 100_000, 999_999, 1_000_000].map(tierFor), ["Nano", "Micro", "Micro", "Mid", "Mid", "Macro", "Macro", "Mega"]);
 assert.equal(tierFor(null), null);
+const embed = '{"userInfo":{"id":"1","avatarThumbUrl":"https:\u002F\u002Fp16-common-sign.tiktokcdn.com\u002Fa~c:100:100.jpeg?x-expires=1\u0026x-signature=z","uniqueId":"mj","followerCount":207600},"videoList":[{"coverUrl":"https://evil.example/x.jpg"}]}';
+assert.equal(parseAvatar(embed), "https://p16-common-sign.tiktokcdn.com/a~c:100:100.jpeg?x-expires=1&x-signature=z");
+assert.equal(parseFollowers(embed), 207600);
+assert.equal(parseAvatar('{"userInfo":{"avatarThumbUrl":"https://evil.example/a.jpg"}}'), null);
+assert.equal(parseAvatar('{"userInfo":{"avatarThumbUrl":"javascript:alert(1)"}}'), null);
+assert.equal(parseAvatar("<html>Please wait...</html>"), null);
+// A real embed page saved while building this, when present.
+const saved = process.argv[2] && fs.existsSync(process.argv[2]) ? fs.readFileSync(process.argv[2], "utf8") : "";
+if (saved) assert(parseAvatar(saved)?.startsWith("https://") && parseFollowers(saved) > 0, "real embed page not parsed");
 console.log("tiktok-followers: all checks passed");

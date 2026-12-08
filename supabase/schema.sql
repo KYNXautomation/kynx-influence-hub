@@ -80,8 +80,16 @@ end $$;
 drop trigger if exists creators_touch on creators;
 create trigger creators_touch before update on creators for each row execute function touch_updated_at();
 
+-- TikTok profile picture, copied into the public "avatars" Storage bucket by the tiktok-followers function.
+alter table creators add column if not exists avatar_url text;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars', 'avatars', true, 300000, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
 -- Every tracker row in the Lark export is POSTED. A campaign logged on the site as PITCHED does not count as working with KYNX yet.
-create or replace view creator_summary with (security_invoker = on) as
+-- Dropped and made again so c.* picks up new creator columns (a view keeps the column list it was made with).
+drop view if exists creator_summary;
+create view creator_summary with (security_invoker = on) as
 select c.*,
   coalesce(h.n, 0)::int as campaign_count,
   coalesce(h.worked, 0) > 0 as worked_with_us
@@ -170,9 +178,9 @@ notify pgrst, 'reload schema';
 -- Add the first admin once here; after that, admins manage everyone on the site's Staff page:
 -- insert into staff (email, role) values ('name@gmail.com', 'admin') on conflict (email) do update set role = excluded.role;
 
--- TikTok follower refresh: run this block once, after deploying the Edge Function "tiktok-followers"
--- with "Verify JWT" turned off (it only refreshes follower counts and takes no input).
+-- TikTok refresh (followers, tier, profile picture): run this block once, after deploying the Edge Function "tiktok-followers"
+-- with "Verify JWT" turned off (it takes no input). Running it again replaces the schedule.
 -- create extension if not exists pg_cron;
 -- create extension if not exists pg_net;
--- select cron.schedule('tiktok-followers', '0 */3 * * *',
+-- select cron.schedule('tiktok-followers', '*/20 * * * *',
 --   $$ select net.http_post(url := 'https://qbihptzuxlmzwsovjcrm.supabase.co/functions/v1/tiktok-followers', timeout_milliseconds := 150000) $$);
