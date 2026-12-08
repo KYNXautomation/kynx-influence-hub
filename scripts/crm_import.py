@@ -209,7 +209,8 @@ def run(path):
     import openpyxl
     import requests
 
-    key = os.environ.get("SUPABASE_SERVICE_KEY")
+    # Ctrl+V in some terminals adds an invisible ^V character in front of the pasted key, which Supabase rejects with a bare 400.
+    key = "".join(ch for ch in os.environ.get("SUPABASE_SERVICE_KEY", "") if ch.isprintable()).strip()
     if not key:
         sys.exit("Set SUPABASE_SERVICE_KEY in this terminal first.")
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
