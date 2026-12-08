@@ -15,7 +15,8 @@ const managerKey = "kynx-role-talent-manager";
 
 export function RoleProvider({ children }) {
   const [role, setRole] = useState("admin");
-  const [creatorId, setCreatorId] = useState("c03");
+  // Only exclusive creators (those with a talent manager) have a creator view.
+  const [creatorId, setCreatorId] = useState(() => creators.find((item) => item.manager).id);
   const [specialist, setSpecialist] = useState("all");
   const [talentManager, setTalentManager] = useState(talentManagers[0]);
   const [ready, setReady] = useState(false);
@@ -68,7 +69,7 @@ export function RoleProvider({ children }) {
       const savedCreator = localStorage.getItem(creatorKey);
       const savedSpecialist = localStorage.getItem(specialistKey);
       if (roleById(savedRole).id === savedRole) setRole(savedRole);
-      if (creators.some((creator) => creator.id === savedCreator)) setCreatorId(savedCreator);
+      if (creators.some((creator) => creator.id === savedCreator && creator.manager)) setCreatorId(savedCreator);
       if (savedSpecialist) setSpecialist(savedSpecialist);
       const savedManager = localStorage.getItem(managerKey);
       if (talentManagers.includes(savedManager)) setTalentManager(savedManager);
@@ -86,7 +87,7 @@ export function RoleProvider({ children }) {
     localStorage.setItem(managerKey, talentManager);
   }, [ready, role, creatorId, specialist, talentManager]);
 
-  const creator = creators.find((item) => item.id === creatorId) || creators[2];
+  const creator = creators.find((item) => item.id === creatorId) || creators.find((item) => item.manager);
   // Only admins switch sides. Everyone else gets the role and name on the staff list, whatever this browser saved.
   const fixed = account && account.role !== "admin" ? account : null;
   const view = {

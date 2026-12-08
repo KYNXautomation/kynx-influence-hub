@@ -44,7 +44,7 @@ export function Shell({ children }) {
         <label>
           Profile
           <select value={creatorId} onChange={(event) => setCreatorId(event.target.value)}>
-            {creators.map((item) => <option key={item.id} value={item.id}>{item.handle ? `@${item.handle}` : item.name}</option>)}
+            {creators.filter((item) => item.manager).map((item) => <option key={item.id} value={item.id}>{item.handle ? `@${item.handle}` : item.name}</option>)}
           </select>
         </label>
       ) : null}

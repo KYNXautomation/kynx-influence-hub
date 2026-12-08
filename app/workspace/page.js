@@ -11,72 +11,18 @@ import { campaignPath, creatorPath } from "../../lib/paths";
 
 export default function HomePage() {
   const { role, creatorId, specialist, creator } = useRole();
-  const { overviewStats, listCampaigns, listRecords, listImpact, attention } = useLedger();
+  const { overviewStats, listCampaigns, listRecords, attention } = useLedger();
   const stats = overviewStats();
   const scope = { creatorId, specialist };
   const campaigns = listCampaigns()
     .map((campaign) => ({ ...campaign, records: campaign.records.filter((record) => canSeeRecord(role, record, scope)) }))
-    .filter((campaign) => role === "admin" || role === "finance" || campaign.records.length > 0 || (role === "brands" && campaign.brand === "Shopee"));
+    .filter((campaign) => role === "admin" || role === "finance" || campaign.records.length > 0);
   const mine = listRecords().filter((record) => canSeeRecord(role, record, scope));
   const current = roleById(role);
   const alerts = attention().filter((record) => canSeeRecord(role, record, scope));
-
-  if (role === "brands") {
-    const posts = listImpact()
-      .filter((client) => client.brand === "Shopee")
-      .flatMap((client) => client.posts);
-    const visible = campaigns.map((campaign) => ({
-      ...campaign,
-      posts: posts.filter((post) => post.campaignId === campaign.id),
-    }));
-    const total = visible.reduce((sum, campaign) => sum + campaign.views, 0);
-    return (
-      <Workspace active="/workspace">
-        <header className="page-head">
-          <p className="eyebrow">Home</p>
-          <h1>Generated views</h1>
-          <p className="lede">Each campaign total is the sum of its published posts.</p>
-        </header>
-        <section className="stats" aria-label="Generated views">
-          <div className="stat"><b>{formatNumber(total)}</b><span>Generated views</span></div>
-          <div className="stat"><b>{formatNumber(visible.length)}</b><span>Campaigns</span></div>
-        </section>
-        <div className="client-list">
-          {visible.map((campaign) => (
-            <section key={campaign.id} className="client-block">
-              <div className="section-label">
-                <h2>{campaign.name}</h2>
-                <span className="client-total">{formatNumber(campaign.views)}</span>
-              </div>
-              {campaign.posts.length === 0 ? <p className="empty">No published posts for this campaign yet.</p> : (
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Post</th>
-                      <th>Creator</th>
-                      <th className="num">Views</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {campaign.posts.map((post) => (
-                      <tr key={post.id}>
-                        <td>
-                          <b>{post.title}</b>
-                          <div className="handle">{post.postedAt ? formatDate(post.postedAt) : ""}</div>
-                        </td>
-                        <td>@{post.handle}</td>
-                        <td className="num">{formatNumber(post.views)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-          ))}
-        </div>
-      </Workspace>
-    );
-  }
+  // An exclusive creator's campaigns: not yet posted and not dropped first, by post due date.
+  const ongoing = mine.filter((record) => !record.postDate && record.kolConfirmation !== "Dropped").sort((a, b) => String(a.postDue).localeCompare(String(b.postDue)));
+  const posted = mine.filter((record) => record.postDate);
 
   return (
     <Workspace>
@@ -96,8 +42,8 @@ export default function HomePage() {
           </>
         ) : role === "creators" ? (
           <>
-            <div className="stat"><b>{formatNumber(mine.length)}</b><span>Your nominations</span></div>
-            <div className="stat"><b>{formatNumber(mine.reduce((sum, record) => sum + record.views, 0))}</b><span>Generated views</span></div>
+            <div className="stat"><b>{formatNumber(ongoing.length)}</b><span>Ongoing campaigns</span></div>
+            <div className="stat"><b>{formatNumber(posted.length)}</b><span>Posted</span></div>
           </>
         ) : (
           <>
@@ -120,7 +66,7 @@ export default function HomePage() {
           </ol>
         </section>
       ) : null}
-      {alerts.length > 0 && role !== "creators" && role !== "brands" ? (
+      {alerts.length > 0 && role !== "creators" ? (
         <>
           <div className="section-label"><h2>Needs a person today</h2></div>
           <div className="stack" style={{ marginBottom: 18 }}>
@@ -143,7 +89,8 @@ export default function HomePage() {
       ) : null}
       {role === "creators" ? (
         <div className="stack">
-          {mine.map((record) => (
+          {ongoing.length === 0 ? <p className="empty">No ongoing campaigns right now.</p> : null}
+          {[...ongoing, ...posted].map((record) => (
             <article key={record.id} className="campaign-row">
               <div className="who">
                 <Avatar name={record.creator.name} />
@@ -152,10 +99,10 @@ export default function HomePage() {
                   <p className="meta">{record.campaign.name} · {record.owner}</p>
                 </span>
               </div>
-              <div><span className="pill">{record.status}</span></div>
+              <div><span className="pill">{record.postDate ? "Posted" : record.stage || record.status}</span></div>
               <div>
-                <b>{formatNumber(record.views)}</b>
-                <p className="meta">Generated views</p>
+                <b>{record.postDate ? formatDate(record.postDate) : record.postDue ? formatDate(record.postDue) : "—"}</b>
+                <p className="meta">{record.postDate ? "Posted on" : "Post due"}</p>
               </div>
               <div className="actions"><Link href={creatorPath(record.id)}>Open</Link></div>
             </article>
