@@ -214,7 +214,7 @@ function Profile({ id }) {
             <label>
               Stage
               <select name="stage" defaultValue="POSTED">
-                {["PITCHED", "CONFIRMED", "DRAFTING", "POSTED"].map((item) => <option key={item}>{item}</option>)}
+                {["PITCHED", "CONFIRMED", "DRAFTING", "POSTING", "POSTED", "DROPPED"].map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
             <label>Platform<input name="platform" placeholder="TikTok, Instagram" /></label>

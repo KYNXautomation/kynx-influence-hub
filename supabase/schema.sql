@@ -86,7 +86,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('avatars', 'avatars', true, 300000, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 
--- Every tracker row in the Lark export is POSTED. A campaign logged on the site as PITCHED does not count as working with KYNX yet.
+-- Every tracker row in the Lark export is POSTED. A campaign logged as PITCHED, or a TTO KOL who fell out (DROPPED), does not count as working with KYNX.
 -- Dropped and made again so c.* picks up new creator columns (a view keeps the column list it was made with).
 drop view if exists creator_summary;
 create view creator_summary with (security_invoker = on) as
@@ -95,7 +95,7 @@ select c.*,
   coalesce(h.worked, 0) > 0 as worked_with_us
 from creators c
 left join (
-  select creator_id, count(*) as n, count(*) filter (where coalesce(stage, 'POSTED') <> 'PITCHED') as worked
+  select creator_id, count(*) as n, count(*) filter (where coalesce(stage, 'POSTED') not in ('PITCHED', 'DROPPED')) as worked
   from creator_campaigns group by creator_id
 ) h on h.creator_id = c.id;
 
