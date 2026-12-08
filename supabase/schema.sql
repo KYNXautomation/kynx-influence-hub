@@ -82,6 +82,9 @@ create trigger creators_touch before update on creators for each row execute fun
 
 -- TikTok profile picture, copied into the public "avatars" Storage bucket by the tiktok-followers function.
 alter table creators add column if not exists avatar_url text;
+-- TikTok bio and latest video captions, also saved by tiktok-followers; scripts/niche_guess.py reads them to suggest niches.
+alter table creators add column if not exists tiktok_bio text;
+alter table creators add column if not exists tiktok_captions text;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', true, 300000, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;

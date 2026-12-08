@@ -1,4 +1,4 @@
-// Supabase Edge Function "tiktok-followers": refreshes each creator's TikTok follower count, tier and profile picture.
+// Supabase Edge Function "tiktok-followers": refreshes each creator's TikTok follower count, tier, profile picture, bio and latest captions.
 // Deploy: Supabase > Edge Functions > Deploy a new function > Via editor, name tiktok-followers, paste this file.
 // Runs every 20 minutes from pg_cron (see the schedule block at the end of supabase/schema.sql).
 // Reading TikTok pages this way is against TikTok's terms; KYNX accepted that for its own creators.
@@ -29,6 +29,32 @@ export function parseAvatar(html) {
   } catch {
     return null;
   }
+}
+
+// The creator's bio and latest video captions, kept so staff can guess a niche for creators who have none.
+const maxCaptionChars = 2000;
+
+export function parseBio(html) {
+  const match = /"userInfo":\{[^}]*?"signature":("(?:[^"\\]|\\.)*")/.exec(html || "");
+  if (!match) return null;
+  try {
+    return JSON.parse(match[1]).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+export function parseCaptions(html) {
+  const captions = [];
+  for (const match of (html || "").matchAll(/"desc":("(?:[^"\\]|\\.)*")/g)) {
+    try {
+      const text = JSON.parse(match[1]).trim();
+      if (text) captions.push(text);
+    } catch {
+      /* skip a caption that is not valid JSON */
+    }
+  }
+  return captions.length ? captions.join("\n").slice(0, maxCaptionChars) : null;
 }
 
 // The tier bands the Lark sheets used: under 10K Nano, under 50K Micro, under 100K Mid, under 1M Macro, else Mega.
@@ -77,6 +103,10 @@ async function refresh() {
         patch.tier = tierFor(followers);
         updated++;
       }
+      const bio = parseBio(html);
+      if (bio) patch.tiktok_bio = bio;
+      const captions = parseCaptions(html);
+      if (captions) patch.tiktok_captions = captions;
       const pictureUrl = parseAvatar(html);
       const stored = pictureUrl ? await storePicture(url, key, creator.id, pictureUrl) : null;
       if (stored) {
