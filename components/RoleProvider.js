@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { useGoogleUser } from "../lib/googleAuth";
+import { fresh, signOut, useGoogleUser } from "../lib/googleAuth";
 import { supabase, useStaffSession } from "../lib/supabase";
 import { creators } from "../lib/model";
 import { roleById } from "../lib/roles";
@@ -36,6 +36,11 @@ export function RoleProvider({ children }) {
       return undefined;
     }
     if (!sessionEmail) {
+      // The Supabase session ended and the Google token is too old to open a new one: sign in again.
+      if (!fresh(user)) {
+        signOut();
+        return undefined;
+      }
       if (tried.current === credential) return undefined;
       tried.current = credential;
       supabase.auth.signInWithIdToken({ provider: "google", token: credential }).then(({ error }) => {
@@ -58,7 +63,7 @@ export function RoleProvider({ children }) {
     return () => {
       live = false;
     };
-  }, [email, credential, sessionReady, sessionEmail]);
+  }, [email, credential, sessionReady, sessionEmail, user]);
 
   // The signed-in staff entry, null when there is none, or undefined while it is being checked.
   const account = !userReady ? undefined : !email ? null : checked.email === email ? checked.member : undefined;

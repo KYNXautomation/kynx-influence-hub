@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Workspace } from "../../../components/Workspace";
 import { useRole } from "../../../components/RoleProvider";
-import { useGoogleUser } from "../../../lib/googleAuth";
+import { fresh, GoogleButton, useGoogleUser } from "../../../lib/googleAuth";
 import { BOTS_URL, hubUrl } from "../../../lib/bots";
 
 // Automations is the KYNX bots' office. The site is already signed in with Google, so this page hands that sign-in to the bots
@@ -19,7 +19,8 @@ export default function AutomationsPage() {
   useEffect(() => setHub(hubUrl()), []);
   useEffect(() => {
     if (!ready || !admin || !hub) return;
-    if (!user?.credential) { setNote("Sign in again to open the bots."); return; }
+    // The bots need a Google token under an hour old; the site itself stays signed in longer.
+    if (!fresh(user)) { setNote("Confirm your Google account to open the bots."); return; }
     const back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
     if (back) { setNote("You came back from the bots."); return; }
     form.current?.submit();
@@ -35,7 +36,7 @@ export default function AutomationsPage() {
           <input type="hidden" name="next" value="/office" />
           <input type="hidden" name="back" value={hub} />
           <p>{note}</p>
-          {user?.credential ? <button className="apply" type="submit">Open the KYNX bots</button> : null}
+          {fresh(user) ? <button className="apply" type="submit">Open the KYNX bots</button> : <GoogleButton text="continue_with" />}
         </form>
       )}
     </Workspace>
