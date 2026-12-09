@@ -99,6 +99,9 @@ alter table creators add column if not exists avatar_url text;
 -- TikTok bio and latest video captions, also saved by tiktok-followers; scripts/niche_guess.py reads them to suggest niches.
 alter table creators add column if not exists tiktok_bio text;
 alter table creators add column if not exists tiktok_captions text;
+-- KYNX roster from "KYNX Creator's Information and Campaigns" (scripts/kynx_creators_import.py): Exclusive or Non-exclusive, and the talent manager.
+alter table creators add column if not exists kynx_contract text;
+alter table creators add column if not exists talent_manager text;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', true, 300000, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
