@@ -1418,8 +1418,6 @@ td { font-size: 14.5px; }
 .collab-admin-row > span:first-child { display: grid; gap: 2px; }
 
 
-/* Automations: the KYNX bots (app/workspace/automations/page.js). */
-.bots-card { display: grid; gap: 16px; }
-.bots-actions { justify-content: flex-start; align-items: center; }
-.bots-frame { width: 100%; height: min(640px, 72vh); border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
-.bots-note { margin: 0; color: var(--muted); font-size: 14px; }
+/* Automations: opens the KYNX bots (app/workspace/automations/page.js). */
+.bots-open { display: grid; gap: 14px; justify-items: start; padding: 48px 0; }
+.bots-open p { margin: 0; color: var(--muted); }

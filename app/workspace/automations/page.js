@@ -1,32 +1,42 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { Workspace } from "../../../components/Workspace";
 import { useRole } from "../../../components/RoleProvider";
-import { BOTS_OFFICE_EMBED, BOTS_URL } from "../../../lib/bots";
+import { useGoogleUser } from "../../../lib/googleAuth";
+import { BOTS_URL, hubUrl } from "../../../lib/bots";
 
-// The KYNX bots: they send the MOAs and billing statements, read the KOLs' replies, run the sign-up forms and answer in chat.
+// Automations is the KYNX bots' office. The site is already signed in with Google, so this page hands that sign-in to the bots
+// (a form POST in this tab) and the office opens, no second sign-in. Going back here from the office does not bounce you forward again.
 export default function AutomationsPage() {
   const { account } = useRole();
+  const { user, ready } = useGoogleUser();
+  const form = useRef(null);
+  const [note, setNote] = useState("Opening the bots…");
+  const [hub, setHub] = useState("");
+  const admin = account?.role === "admin";
+
+  useEffect(() => setHub(hubUrl()), []);
+  useEffect(() => {
+    if (!ready || !admin || !hub) return;
+    if (!user?.credential) { setNote("Sign in again to open the bots."); return; }
+    const back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+    if (back) { setNote("You came back from the bots."); return; }
+    form.current?.submit();
+  }, [ready, admin, user, hub]);
+
   return (
     <Workspace active="/workspace/automations">
-      <header className="page-head">
-        <p className="eyebrow">Admin</p>
-        <h1>Automations</h1>
-        <p className="lede">The KYNX bots send MOAs and billing statements, file the signed copies, run the sign-up forms and handle KOL emails. Click a bot in the office to chat with it.</p>
-      </header>
-      {account?.role === "admin" ? (
-        <section className="bots-card">
-          <div className="button-row bots-actions">
-            <a className="apply" href={`${BOTS_URL}/office`} target="_blank" rel="noopener noreferrer">Open the bots (sign in with Google)</a>
-            <a className="text-link" href={`${BOTS_URL}/team`} target="_blank" rel="noopener noreferrer">Team</a>
-            <a className="text-link" href={`${BOTS_URL}/needs`} target="_blank" rel="noopener noreferrer">Needs you</a>
-            <a className="text-link" href={`${BOTS_URL}/forms`} target="_blank" rel="noopener noreferrer">Forms</a>
-          </div>
-          <iframe className="bots-frame" src={BOTS_OFFICE_EMBED} title="The KYNX bots' office" loading="lazy" allow="clipboard-write" />
-          <p className="bots-note">This is a live view of the office. To chat with a bot or change anything, open the bots and sign in with Google. It opens in a new tab.</p>
-        </section>
-      ) : (
+      {account === undefined ? null : !admin ? (
         <p className="empty">Only admins can open the automations.</p>
+      ) : (
+        <form ref={form} method="post" action={`${BOTS_URL}/auth/site`} className="bots-open">
+          <input type="hidden" name="credential" value={user?.credential || ""} />
+          <input type="hidden" name="next" value="/office" />
+          <input type="hidden" name="back" value={hub} />
+          <p>{note}</p>
+          {user?.credential ? <button className="apply" type="submit">Open the KYNX bots</button> : null}
+        </form>
       )}
     </Workspace>
   );
