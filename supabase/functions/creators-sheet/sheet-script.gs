@@ -69,7 +69,8 @@ function syncToWebsite() {
 }
 
 function clean(value) {
-  return String(value === null || value === undefined ? "" : value).replace(/\s+/g, " ").trim();
+  // Curly apostrophes (Creator’s) read as straight ones, so header names match.
+  return String(value === null || value === undefined ? "" : value).replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
 }
 
 function cell(value) {

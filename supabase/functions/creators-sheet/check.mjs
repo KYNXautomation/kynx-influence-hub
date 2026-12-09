@@ -4,7 +4,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
 import vm from "node:vm";
-import { build, handle } from "./index.js";
+import { build, handle, save } from "./index.js";
 
 const script = fs.readFileSync(new URL("./sheet-script.gs", import.meta.url), "utf8");
 const context = { Date, Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) }, Session: { getScriptTimeZone: () => "UTC" } };
@@ -74,6 +74,40 @@ assert(byKey["tiujieanne Pantene Campaign"]);
 assert.deepEqual(unmatched, { "Paige Arota": 1 });
 assert.equal(groups, 1);
 assert.deepEqual(skipped, ["Elena Leonardo"]);
+// save() against a fake Supabase: what it writes, in what order.
+globalThis.Deno = { env: { get: (name) => ({ SUPABASE_URL: "https://db.example", SUPABASE_SERVICE_ROLE_KEY: "service" })[name] } };
+const calls = [];
+globalThis.fetch = async (url, options) => {
+  const path = decodeURIComponent(url.replace("https://db.example/rest/v1/", ""));
+  calls.push({ method: options.method, path, prefer: options.headers.Prefer || "", body: options.body ? JSON.parse(options.body) : null });
+  let body = "";
+  if (options.method === "GET" && path.startsWith("creators?")) body = JSON.stringify([...people.keys()].map((u, i) => ({ id: `id-${u}`, tiktok_username: u, name: u === "anaysa" ? "Ana (staff edit)" : null, niche: [] })));
+  if (options.method === "GET" && path.startsWith("campaigns?")) body = JSON.stringify([{ id: "k-shopee", name: "Pinakamurang Data" }, { id: "k-dito", name: "Dito" }, { id: "k-tinder", name: "Tinder face check" }, { id: "k-pantene", name: "Pantene Campaign" }]);
+  return new Response(body || null, { status: options.method === "POST" ? 201 : options.method === "PATCH" ? 204 : 200 });
+};
+const result = await save(tabs);
+assert.equal(result.ok, true, JSON.stringify(result));
+assert.deepEqual([result.creators, result.exclusive, result.campaigns, result.ongoing], [6, 4, 5, 1]);
+const order = calls.map((c) => `${c.method} ${c.path.split("?")[0]}`);
+assert.equal(order[0], "POST creators");
+assert(calls[0].prefer.includes("ignore-duplicates"), "new creators only; staff edits kept");
+assert.equal(order[1], "GET creators");
+assert(calls[1].path.includes('tiktok_username=in.("anaysa"'));
+const patches = calls.filter((c) => c.method === "PATCH" && c.path.includes("tiktok_username=eq."));
+assert(patches.length >= 1 && !patches.some((c) => "name" in c.body && c.path.endsWith("eq.anaysa")), "a staff-edited name is not overwritten");
+const contract = calls.find((c) => c.method === "POST" && c.path.startsWith("creators") && c.prefer.includes("merge"));
+assert.deepEqual(contract.body.find((r) => r.tiktok_username === "anaysa"), { tiktok_username: "anaysa", kynx_contract: "Exclusive", talent_manager: "Andrea" });
+assert(calls.some((c) => c.method === "PATCH" && c.path.includes("kynx_contract=not.is.null&tiktok_username=not.in.(")), "creators gone from the sheet lose their contract");
+const campaigns = calls.find((c) => c.method === "POST" && c.path.startsWith("campaigns"));
+assert(campaigns.prefer.includes("ignore-duplicates") && campaigns.body.every((r) => Object.keys(r).join() === "name,brand"));
+const history = calls.find((c) => c.path.startsWith("creator_campaigns"));
+assert.equal(order.at(-1), "POST creator_campaigns");
+assert.deepEqual(history.body.find((r) => r.campaign_id === "k-shopee"), { platform: "TikTok", stage: "POSTED", progress: "Ongoing", deliverables_completed: 1, post_date: "2026-07-02", creator_id: "id-anaysa", campaign_id: "k-shopee" });
+assert(!JSON.stringify(calls).includes("98765"), "money never sent");
+calls.length = 0;
+const tiny = await save({ "KYNX Exclusive Creators": tabs["KYNX Exclusive Creators"].slice(0, 2) });
+assert.equal(tiny.ok, false);
+assert.equal(calls.length, 0, "a near-empty send changes nothing");
 console.log("creators-sheet: all checks passed");
 
 if (process.argv[2]) {

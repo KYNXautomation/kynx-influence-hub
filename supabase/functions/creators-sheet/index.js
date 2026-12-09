@@ -173,7 +173,7 @@ export function build(tabs) {
   return { people, links, unmatched, groups, skipped };
 }
 
-async function save(tabs) {
+export async function save(tabs) {
   const { people, links, unmatched, groups, skipped } = build(tabs);
   if (people.size < MIN_CREATORS) return { ok: false, error: `Only ${people.size} creators found; check the tab names. Nothing was changed.` };
   const url = Deno.env.get("SUPABASE_URL");
@@ -182,7 +182,9 @@ async function save(tabs) {
   const call = async (path, method, body, prefer) => {
     const response = await fetch(`${url}/rest/v1/${path}`, { method, headers: prefer ? { ...headers, Prefer: prefer } : headers, body: body && JSON.stringify(body) });
     if (!response.ok) throw new Error(`${method} ${path.split("?")[0]}: ${response.status} ${(await response.text()).slice(0, 200)}`);
-    return response.status === 204 ? null : response.json();
+    // return=minimal answers 201 or 204 with no body.
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
   };
   const upsert = (table, body, onConflict, keep) => call(`${table}?on_conflict=${onConflict}`, "POST", body, `resolution=${keep ? "ignore" : "merge"}-duplicates,return=minimal`);
 
@@ -218,6 +220,8 @@ async function save(tabs) {
   }
   const fields = ["platform", "stage", "progress", "deliverables_completed", "post_date"];
   const rowsOut = links.map((row) => ({ ...Object.fromEntries(fields.map((field) => [field, row[field]])), creator_id: stored.get(row.username).id, campaign_id: campaignIds.get(row.campaign) }));
+  // shortcut: rows deleted from the sheet stay on the site (creator_campaigns also holds Lark and TTO history, with no
+  // column saying where a row came from); change the row's Deal Status instead. Add a source column if deletes must sync.
   if (rowsOut.length) await upsert("creator_campaigns", rowsOut, "creator_id,campaign_id");
 
   const exclusive = [...people.values()].filter((person) => person.kynx_contract === "Exclusive").length;
