@@ -194,7 +194,7 @@ export default function TalentsPage() {
   const [editingId, setEditingId] = useState("");
   const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState("");
-  const [tab, setTab] = useState("ongoing");
+  const [tab, setTab] = useState("talents");
 
   const isAdmin = role === "admin";
   const manager = isAdmin ? managerFilter : talentManager;
@@ -220,10 +220,10 @@ export default function TalentsPage() {
   const sheetOngoing = sheet.filter((row) => row.progress === "Ongoing").sort((a, b) => String(a.creator.name).localeCompare(String(b.creator.name)));
   const history = sheet.filter((row) => row.progress !== "Ongoing").sort((a, b) => String(b.post_date || "").localeCompare(String(a.post_date || "")));
   const tabs = [
+    ["talents", "Talents", shown.length],
     ["ongoing", "Ongoing campaigns", ongoing.length + sheetOngoing.length],
     ["near", "Near deadline", near.length],
     ["history", "History", history.length],
-    ["talents", "Talents", shown.length],
   ];
 
   function save(fields) {
