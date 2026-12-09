@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Workspace } from "../../components/Workspace";
 import { Avatar } from "../../components/Avatar";
@@ -12,6 +12,53 @@ import { blankTalent, contractOptions, daysLeft, presentTalent, rateChannels, ta
 import { categoryOptions } from "../../lib/model";
 import { campaignPath, creatorPath } from "../../lib/paths";
 import { formatDate, formatFollowers, formatNumber, formatPeso } from "../../lib/format";
+import { supabase } from "../../lib/supabase";
+
+// Campaigns from the "KYNX Creator's Information and Campaigns" sheet (scripts/kynx_creators_import.py), one row per creator and campaign.
+// Ongoing: the sheet's Deal Status is still Ongoing; everything else (Done, Pending Payment, ...) is history. Staff only (Supabase).
+function useSheetCampaigns() {
+  const [rows, setRows] = useState([]);
+  useEffect(() => {
+    supabase
+      .from("creators")
+      .select("id, name, tiktok_username, kynx_contract, talent_manager, creator_campaigns(id, progress, stage, platform, deliverables_completed, post_date, campaigns(name, brand))")
+      .not("kynx_contract", "is", null)
+      .then(({ data }) => setRows((data || []).flatMap((creator) => (creator.creator_campaigns || []).map((row) => ({ ...row, creator })))));
+  }, []);
+  return rows;
+}
+
+function SheetCampaigns({ rows, title, empty, history }) {
+  if (!rows.length) return empty ? <p className="empty">{empty}</p> : null;
+  return (
+    <section className="panel" style={{ marginTop: 14 }}>
+      {title ? <div className="section-label"><h2>{title}</h2></div> : null}
+      <div className="staff-scroll">
+        <table className="staff-table">
+          <thead>
+            <tr><th>Creator</th><th>Contract</th><th>Manager</th><th>Campaign</th><th>Brand</th>{history ? <><th>Status</th><th>Date</th></> : <><th>Platform</th><th>Posts</th></>}</tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <td><Link className="text-link" href={`/crm/view?id=${row.creator.id}`}>{row.creator.name || `@${row.creator.tiktok_username}`}</Link></td>
+                <td>{row.creator.kynx_contract}</td>
+                <td>{row.creator.talent_manager || "—"}</td>
+                <td>{row.campaigns?.name || "—"}</td>
+                <td>{row.campaigns?.brand || "—"}</td>
+                {history ? (
+                  <><td>{row.progress || row.stage || "—"}</td><td>{row.post_date ? formatDate(row.post_date) : "—"}</td></>
+                ) : (
+                  <><td>{row.platform || "—"}</td><td>{row.deliverables_completed ?? "—"}</td></>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 function TalentForm({ talent, standalone, canAssign, onSave, onCancel, onRemove }) {
   const [draft, setDraft] = useState(talent);
@@ -112,7 +159,7 @@ function dueLabel(days) {
 }
 
 function CampaignRows({ rows, empty }) {
-  if (!rows.length) return <p className="empty">{empty}</p>;
+  if (!rows.length) return empty ? <p className="empty">{empty}</p> : null;
   return (
     <div className="stack">
       {rows.map((row) => (
@@ -166,9 +213,16 @@ export default function TalentsPage() {
     .flatMap((talent) => talent.ongoing.map((item) => ({ ...item, talent, days: daysLeft(item.postDue) })))
     .sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
   const near = ongoing.filter((row) => row.days !== null && row.days <= nearDays);
+  const sheet = useSheetCampaigns()
+    .filter((row) => manager === "all" || row.creator.talent_manager === manager)
+    .filter((row) => !contractFilter || row.creator.kynx_contract === contractFilter)
+    .filter((row) => !query || `${row.creator.name} ${row.creator.tiktok_username} ${row.campaigns?.name} ${row.campaigns?.brand}`.toLowerCase().includes(query));
+  const sheetOngoing = sheet.filter((row) => row.progress === "Ongoing").sort((a, b) => String(a.creator.name).localeCompare(String(b.creator.name)));
+  const history = sheet.filter((row) => row.progress !== "Ongoing").sort((a, b) => String(b.post_date || "").localeCompare(String(a.post_date || "")));
   const tabs = [
-    ["ongoing", "Ongoing campaigns", ongoing.length],
+    ["ongoing", "Ongoing campaigns", ongoing.length + sheetOngoing.length],
     ["near", "Near deadline", near.length],
+    ["history", "History", history.length],
     ["talents", "Talents", shown.length],
   ];
 
@@ -248,7 +302,12 @@ export default function TalentsPage() {
       </div>
 
       {tab === "ongoing" ? (
-        <CampaignRows rows={ongoing} empty="None of these talents is on an ongoing campaign. Campaigns show here once a specialist adds the talent on the tracker." />
+        <>
+          <CampaignRows rows={ongoing} empty={sheetOngoing.length ? "" : "None of these talents is on an ongoing campaign. Campaigns show here once a specialist adds the talent on the tracker."} />
+          <SheetCampaigns rows={sheetOngoing} title={`From the creators sheet (${sheetOngoing.length})`} />
+        </>
+      ) : tab === "history" ? (
+        <SheetCampaigns rows={history} history empty="No finished campaigns yet." />
       ) : tab === "near" ? (
         <CampaignRows rows={near} empty={`Nothing overdue or due in the next ${nearDays} days.`} />
       ) : shown.length === 0 ? <p className="empty">No talents match. Try another search or contract type.</p> : (
