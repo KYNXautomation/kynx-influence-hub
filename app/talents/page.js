@@ -14,7 +14,7 @@ import { campaignPath, creatorPath } from "../../lib/paths";
 import { formatDate, formatFollowers, formatNumber, formatPeso } from "../../lib/format";
 import { supabase } from "../../lib/supabase";
 
-// Campaigns from the "KYNX Creator's Information and Campaigns" sheet (scripts/kynx_creators_import.py), one row per creator and campaign.
+// Campaigns from the "KYNX Creator's Information and Campaigns" sheet (synced hourly by supabase/functions/creators-sheet), one row per creator and campaign.
 // Ongoing: the sheet's Deal Status is still Ongoing; everything else (Done, Pending Payment, ...) is history. Staff only (Supabase).
 function useSheetCampaigns() {
   const [rows, setRows] = useState([]);
