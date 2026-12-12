@@ -6,7 +6,7 @@ Admin can open a campaign in the browser. Specialists nominate creators and slid
 
 Sample records ship with the app. Names, rates, and campaign amounts are fictional stand-ins for the operating process. They are not the live sheet. Confirmation, approval, notes, and view edits stay in the browser that made them. The public site does not write the private Google Sheets.
 
-The published desk is https://kynxautomation.github.io/kynx-influence-hub/
+The published desk is https://kynxinfluencehub.com/
 
 ```bash
 npm ci
