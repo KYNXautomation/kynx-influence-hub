@@ -271,8 +271,14 @@ table { width: 100%; border-collapse: collapse; }
 .crm-socials { display: flex; gap: 10px; margin-top: 4px; }
 .crm-socials a { color: var(--muted); display: inline-flex; padding: 2px; }
 .crm-socials a:hover, .crm-socials a:focus-visible { color: var(--accent); }
-.niche-more summary { cursor: pointer; white-space: nowrap; }
+.niche-more summary { cursor: pointer; white-space: nowrap; list-style: none; }
+/* The arrow sits after the text, turning down when open. */
+.niche-more summary::-webkit-details-marker { display: none; }
+.niche-more summary::after { content: "▸"; display: inline-block; margin-left: 6px; transition: transform 0.15s ease; }
+.niche-more[open] summary::after { transform: rotate(90deg); }
 .niche-more ul { position: absolute; z-index: 5; margin: 6px 0 0; padding: 8px 12px; list-style: none; background: var(--panel-strong); border: 1px solid var(--line); border-radius: 8px; white-space: nowrap; }
+/* The Campaigns column is the last one: its list opens leftwards so it stays on screen. */
+.roster td:last-child .niche-more ul { right: 0; }
 .staff-table th, .staff-table td { padding: 10px 16px 10px 0; text-align: left; white-space: nowrap; }
 .staff-table tbody tr { border-top: 1px solid var(--line); }
 .roster {
