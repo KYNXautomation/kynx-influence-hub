@@ -1,22 +1,22 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101a29;
-  --panel: #172538;
+  --bg: #121619;
+  --panel: #192024;
   --panel-strong: #1c2f47;
   --line: rgba(228, 236, 246, 0.14);
-  --line-strong: rgba(255, 153, 120, 0.75);
+  --line-strong: rgba(207, 169, 96, 0.75);
   --text: #e4ecf6;
   --muted: #a9b7c9;
   --faint: #7d8da3;
-  --magenta: #ff9978;
-  --plum: #172538;
-  --indigo: #101a29;
-  --gold: #ff9978;
-  --accent: #ff9978;
-  --accent-ink: #172538;
-  --display: var(--font-display), "Poppins", sans-serif;
-  --body: var(--font-body), "Manrope", sans-serif;
+  --magenta: #cfa960;
+  --plum: #192024;
+  --indigo: #121619;
+  --gold: #cfa960;
+  --accent: #cfa960;
+  --accent-ink: #14171a;
+  --display: var(--font-body), "Montserrat", sans-serif;
+  --body: var(--font-body), "Montserrat", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -1112,8 +1112,8 @@ table:not(.roster):not(.sheet-grid) tbody tr:hover { background: color-mix(in sr
 .artist-frame { display: block; width: 100%; overflow: hidden; border-radius: 14px; }
 .artist-frame > img { display: block; }
 .artist-fallback {
-  background: linear-gradient(150deg, #1c2f47 0%, #172538 55%, #2a1f2a 100%);
-  color: #ff9978;
+  background: linear-gradient(150deg, #2a3438 0%, #20292e 55%, #2e2a20 100%);
+  color: var(--accent);
   font-family: var(--display);
   font-weight: 600;
 }

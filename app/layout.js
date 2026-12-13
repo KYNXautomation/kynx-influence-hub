@@ -3,20 +3,11 @@ import { RoleProvider } from "../components/RoleProvider";
 import "./globals.css";
 import "./glow.css";
 
-const manrope = localFont({
-  src: "../fonts/manrope-400.woff2",
+// One family for the whole site, like ky-nx.com: thin for headings, regular for text.
+const montserrat = localFont({
+  src: "../fonts/montserrat-var.woff2",
   variable: "--font-body",
-  weight: "400 700",
-  display: "swap",
-});
-
-const poppins = localFont({
-  src: [
-    { path: "../fonts/poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "../fonts/poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/poppins-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-display",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -28,7 +19,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark" className={`${manrope.variable} ${poppins.variable}`}>
+    <html lang="en" data-theme="dark" className={montserrat.variable}>
       <body><RoleProvider>{children}</RoleProvider></body>
     </html>
   );
