@@ -21,8 +21,35 @@ async function loadAll() {
   }
 }
 
+// Campaign names each creator worked on with KYNX. PITCHED and DROPPED rows do not count (same rule as creator_summary).
+async function loadWorked() {
+  const worked = new Map();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from("creator_campaigns").select("id, creator_id, stage, campaigns(name)").order("id").range(from, from + 999);
+    if (error) throw error;
+    for (const item of data) {
+      if (["PITCHED", "DROPPED"].includes(item.stage || "POSTED") || !item.campaigns?.name) continue;
+      const names = worked.get(item.creator_id) || [];
+      if (!names.includes(item.campaigns.name)) worked.set(item.creator_id, [...names, item.campaigns.name]);
+    }
+    if (data.length < 1000) return worked;
+  }
+}
+
+function Campaigns({ names, worked }) {
+  if (names.length === 0) return worked ? "—" : <span className="handle">Pitched only</span>;
+  if (names.length === 1) return names[0];
+  return (
+    <details className="niche-more">
+      <summary>{names[0]} +{names.length - 1}</summary>
+      <ul>{names.map((name) => <li key={name}>{name}</li>)}</ul>
+    </details>
+  );
+}
+
 function Directory() {
   const [rows, setRows] = useState(null);
+  const [worked, setWorked] = useState(new Map());
   const [error, setError] = useState("");
   const [filters, setFilters] = useState({ q: "", niche: "", tier: "", pic: "", style: "", minFollowers: null, maxFollowers: null, worked: "all" });
   const [sort, setSort] = useState("followers");
@@ -30,6 +57,7 @@ function Directory() {
 
   useEffect(() => {
     loadAll().then(setRows, (reason) => setError(reason.message));
+    loadWorked().then(setWorked, (reason) => setError(reason.message));
   }, []);
 
   const options = useMemo(() => optionsFrom(rows || []), [rows]);
@@ -113,7 +141,7 @@ function Directory() {
         {matches.length} {matches.length === 1 ? "creator" : "creators"} · <Link href="/crm/lists">Saved lists</Link>
       </p>
       {matches.length === 0 ? <p className="empty">No creators match these filters.</p> : (
-        <table className="roster cols-6">
+        <table className="roster cols-7">
           <thead>
             <tr>
               <th>Creator</th>
@@ -122,6 +150,7 @@ function Directory() {
               <th>Niche</th>
               <th>PIC</th>
               <th>Rate</th>
+              <th>Campaigns</th>
             </tr>
           </thead>
           <tbody>
@@ -131,7 +160,6 @@ function Directory() {
                   <span className="who">
                     <span className="avatar-wrap">
                       <Avatar name={row.name || row.tiktok_username} src={row.avatar_url || ""} />
-                      {row.worked_with_us ? null : <span className="pitched-badge" tabIndex={0} role="img" aria-label="Pitched only" data-tip="Pitched only">!</span>}
                     </span>
                     <span>
                       <Link href={`/crm/view?id=${row.id}`}><b>{row.name || `@${row.tiktok_username}`}</b></Link>
@@ -156,6 +184,7 @@ function Directory() {
                 </td>
                 <td>{row.pic || "—"}</td>
                 <td>{row.rate_tt_video ? formatRate(row.rate_tt_video) : "—"}</td>
+                <td><Campaigns names={worked.get(row.id) || []} worked={row.worked_with_us} /></td>
               </tr>
             ))}
           </tbody>
