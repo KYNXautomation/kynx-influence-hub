@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { formatNumber } from "../lib/format";
 import { useShowcase } from "../lib/useShowcase";
-import { artistPhoto } from "../lib/showcase";
 import { creators } from "../lib/model";
 import { useGlide } from "../lib/useGlide";
 
@@ -80,7 +79,7 @@ export function ViralStage() {
             {slides.map((creator) => (
               <li key={creator.id}>
                 <Link href={`/artists/${creator.id}`} tabIndex={copy ? -1 : undefined}>
-                  <StageFilm src={`${videoRoot}/${creator.videoId}/playlist.m3u8`} poster={artistPhoto(creator)} />
+                  <StageFilm src={`${videoRoot}/${creator.videoId}/playlist.m3u8`} poster={`${videoRoot}/${creator.videoId}/thumbnail`} />
                   <div className="film-caption">
                     <h3>{creator.name}</h3>
                     {creator.brand ? <p>For {creator.brand}</p> : null}

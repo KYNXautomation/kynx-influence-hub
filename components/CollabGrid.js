@@ -13,7 +13,7 @@ export function CollabGrid({ items }) {
         const names = artistNames(item);
         return (
           <Link key={item.id} className="news-card" href={`/collaborations/case/?id=${encodeURIComponent(item.id)}`}>
-            {cover ? <img src={cover} alt="" style={{ objectPosition: "center 30%" }} /> : (
+            {cover ? <img src={cover} alt="" style={{ objectPosition: "center 46%" }} /> : (
               <div className="news-tile" aria-hidden="true"><span>{item.brand}</span><small>Case study</small></div>
             )}
             <span className="news-band">

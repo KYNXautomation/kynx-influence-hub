@@ -6,7 +6,8 @@ import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter } from "../../components/PublicFooter";
 import { creators } from "../../lib/model";
 import { basePath } from "../../lib/paths";
-import { artistPath, artistPhoto } from "../../lib/showcase";
+import { artistPath } from "../../lib/showcase";
+import { videoRoot } from "../../lib/collaborations";
 import { formatNewsDate, news, newsKinds } from "../../lib/news";
 
 const perPage = 10;
@@ -17,12 +18,11 @@ function CardArt({ item, artist }) {
   if (item.thumb && !thumbFailed) {
     return <img src={item.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setThumbFailed(true)} />;
   }
-  const photo = artist ? artistPhoto(artist) : "";
-  if (photo) return <img src={photo} alt="" style={{ objectPosition: "center 30%" }} />;
-  // Brand news with no photo of our own gets a branded tile.
+  // Our own campaigns show a frame of the film; anything else without a picture gets a name tile.
+  if (item.kind === "work" && artist?.videoId) return <img src={`${videoRoot}/${artist.videoId}/thumbnail`} alt="" />;
   return (
     <div className="news-tile" aria-hidden="true">
-      <span>{item.brand || item.source}</span>
+      <span>{item.brand || artist?.name || item.source}</span>
       <small>{item.source}</small>
     </div>
   );

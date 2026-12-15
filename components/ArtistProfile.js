@@ -38,7 +38,7 @@ export function ArtistProfile({ id }) {
   const points = creator.points || [];
   const photo = artistPhoto(creator);
   const video = creator.videoId
-    ? { src: `${videoRoot}/${creator.videoId}/playlist.m3u8`, poster: photo }
+    ? { src: `${videoRoot}/${creator.videoId}/playlist.m3u8`, poster: `${videoRoot}/${creator.videoId}/thumbnail` }
     : null;
 
   return (

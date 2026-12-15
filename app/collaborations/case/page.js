@@ -37,8 +37,8 @@ function CaseStudy() {
 
       <div className="collab-body">
         <div className="collab-media">
-          {item.videos.length ? item.videos.map((videoId, index) => (
-            <WorkVideo key={videoId} src={`${videoRoot}/${videoId}/playlist.m3u8`} poster={(artists[index] && artistPhoto(artists[index])) || cover} />
+          {item.videos.length ? item.videos.map((videoId) => (
+            <WorkVideo key={videoId} src={`${videoRoot}/${videoId}/playlist.m3u8`} poster={`${videoRoot}/${videoId}/thumbnail`} />
           )) : cover ? <img className="collab-cover" src={cover} alt={item.title} /> : null}
         </div>
         <aside className="collab-facts">
