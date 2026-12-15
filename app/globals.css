@@ -54,7 +54,7 @@ button { cursor: pointer; }
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), 0 8px 18px rgba(0, 0, 0, 0.28);
+  box-shadow: none;
 }
 
 .avatar.lg { width: 72px; height: 72px; font-size: 24px; }
@@ -996,8 +996,6 @@ h1, h2, h3, .intro-band h2 { text-wrap: balance; }
 .apply, .save, .ghost, .join, .artist-pages button, .choice {
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.12s var(--ease), filter 0.2s var(--ease);
 }
-.apply, .save, .join { box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 28%, transparent); }
-.apply:hover, .save:hover, .join:hover { filter: brightness(1.06); box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 38%, transparent); }
 .ghost:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
 .apply:active, .save:active, .ghost:active, .join:active { transform: translateY(1px) scale(0.99); }
 .apply:disabled, .save:disabled, .ghost:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; filter: none; transform: none; }
@@ -1046,7 +1044,7 @@ table:not(.roster):not(.sheet-grid) tbody tr:hover { background: color-mix(in sr
 
 /* Avatars */
 .avatar { transition: transform 0.2s var(--ease); }
-img.avatar { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 18px rgba(0, 0, 0, 0.28); }
+img.avatar { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }

@@ -100,10 +100,9 @@ html { scroll-behavior: smooth; }
 /* Cards: white paper with a thin border. */
 .public :is(.step-grid .panel, .gate-card, .artist-panel) { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow-1); }
 
-/* Buttons: ink, sitting on a thin outline that closes up when pressed. */
-.public :is(.join, .apply, .save) { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px var(--bg), 3px 4px 0 2px var(--accent); transition: transform 0.2s var(--glide), box-shadow 0.2s var(--glide); }
-.public :is(.join, .apply, .save):hover { filter: none; transform: translate(-1px, -2px); box-shadow: 0 0 0 2px var(--bg), 5px 7px 0 2px var(--accent); }
-.public :is(.join, .apply, .save):active { transform: translate(2px, 3px); box-shadow: 0 0 0 2px var(--bg), 0 0 0 2px var(--accent); }
+/* Buttons: flat ink, no shadow. */
+.public :is(.join, .apply, .save) { background: var(--accent); color: var(--accent-ink); }
+.public :is(.join, .apply, .save):hover { background: color-mix(in srgb, var(--accent) 84%, var(--bg)); }
 .public .ghost { border-color: var(--line-strong); background: transparent; }
 
 /* Pictures and grids. */
