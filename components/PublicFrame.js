@@ -11,8 +11,6 @@ import { useRole } from "./RoleProvider";
 const publicLinks = [
   ["/#how-it-works", "How it works"],
   ["/#awards", "Awards"],
-  ["/#our-works", "Our works"],
-  ["/#news", "News"],
   ["/#about", "About"],
   ["/#contact", "Contact"],
   ["/for-creators", "Creators"],

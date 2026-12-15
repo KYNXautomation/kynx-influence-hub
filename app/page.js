@@ -7,11 +7,9 @@ import { Award } from "../components/Award";
 import { BrandLogos } from "../components/BrandLogos";
 import { CampaignPosters } from "../components/CampaignPosters";
 import { HowItWorks } from "../components/HowItWorks";
-import { NewsSection } from "../components/NewsSection";
 import { PublicFooter } from "../components/PublicFooter";
 import { PublicFrame } from "../components/PublicFrame";
 import { ViralStage } from "../components/ViralStage";
-import { WorksSection } from "../components/WorksSection";
 import { awards } from "../lib/awards";
 
 // One page: each part's id is a link in the top menu (components/PublicFrame.js).
@@ -33,8 +31,6 @@ export default function HomePage() {
         <section className="landing home-part home-award" id="awards">
           {awards.map((award) => <Award key={award.id} award={award} featured />)}
         </section>
-        <WorksSection />
-        <NewsSection />
         <AboutSection />
         <div className="home-part" id="contact"><AboutContact about={false} /></div>
       </main>

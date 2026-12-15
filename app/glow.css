@@ -72,10 +72,6 @@
 /* Home is one page: the menu links scroll to its parts and stop below the sticky menu. */
 html { scroll-behavior: smooth; }
 .home-part { scroll-margin-top: 124px; }
-.public .home-part.news-page { max-width: 1240px; padding-block: 56px; }
-.public .home-part .news-rule { margin-bottom: 28px; }
-.public .home-part .news-rule h2 { font-family: var(--display); font-size: clamp(28px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.03em; }
-.case-head { margin: 56px 0 22px; font-size: 24px; letter-spacing: -0.02em; }
 .brand-logos { padding: 52px 24px 56px; border-block: 1px solid var(--line-strong); background: #ffffff; text-align: center; }
 .brand-logos h2 { margin: 0 0 34px; font-size: 18px; letter-spacing: -0.01em; }
 .brand-logos ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; max-width: 1000px; margin: 0 auto; padding: 0; list-style: none; }
@@ -87,30 +83,22 @@ html { scroll-behavior: smooth; }
 /* Films. The gliding row: 276x420 in a 298x436 frame, 20px apart (134x184 on phones). */
 .marquee-list.film-list { gap: 20px; padding-right: 20px; }
 .marquee-list.film-list a { width: 298px; height: 436px; padding: 7px 10px; aspect-ratio: auto; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel-strong); }
+/* Hovering a film makes its card pop up out of the row; the padding leaves it room. */
+.marquee.film-marquee { margin-top: 0; padding-block: 36px 44px; }
+.film-list li { position: relative; transition: transform 0.35s var(--glide); }
+.film-list li a { transition: box-shadow 0.35s var(--glide), border-color 0.35s var(--glide); }
+@media (hover: hover) and (pointer: fine) {
+  .film-list li:hover { z-index: 2; transform: translateY(-6px) scale(1.08); }
+  .film-list li:hover a { border-color: var(--accent); box-shadow: 0 22px 46px rgba(34, 34, 34, 0.3); }
+}
 .film-list video { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: #222222; }
 .film-caption { position: absolute; left: 10px; right: 10px; bottom: 7px; padding: 56px 16px 14px; border-radius: 0 0 10px 10px; background: linear-gradient(transparent, rgba(34, 34, 34, 0.82)); color: #ffffff; }
 .film-caption h3 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
 .film-caption p { margin: 3px 0 0; font-size: 13px; }
 
-/* Our works: four playable 9:16 films across, 271x481 each, 25px apart; one 332px wide film in a 350px frame on phones. */
-.film-section + .film-section { margin-top: 72px; }
-.film-section .brand-section-head { margin-bottom: 24px; }
-.film-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 25px; width: min(1160px, calc(100vw - 40px)); margin: 0 0 0 50%; padding: 0; transform: translateX(-50%); list-style: none; }
-.film-card { width: 271px; aspect-ratio: 271 / 481; overflow: hidden; border-radius: 10px; background: #222222; transition: transform 0.3s var(--glide), box-shadow 0.3s var(--glide); }
-.film-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
-.film-card button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
-.film-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.film-card .work-video { height: 100%; object-fit: cover; max-height: none; margin: 0; border-radius: 0; background: #222222; }
-.film-play { position: absolute; inset: 0; margin: auto; width: 72px; height: 72px; border-radius: 50%; background: var(--accent-ink); transition: transform 0.2s var(--glide); }
-.film-play::after { content: ""; position: absolute; left: 28px; top: 23px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent var(--accent); }
-.film-card button:hover .film-play { transform: scale(1.08); }
-.film-card button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: -8px; }
-.collab-case .collab-media { grid-template-columns: repeat(auto-fill, minmax(min(271px, 100%), 271px)); gap: 25px; }
-.collab-case .collab-media .work-video { object-fit: cover; max-height: none; border-radius: 10px; }
-.collab-case .collab-media .collab-cover { grid-column: 1 / -1; }
 
 /* Cards: white paper with a thin border. */
-.public :is(.step-grid .panel, .gate-card, .collab-facts, .artist-panel) { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow-1); }
+.public :is(.step-grid .panel, .gate-card, .artist-panel) { background: var(--panel); border-color: var(--line); box-shadow: var(--shadow-1); }
 
 /* Buttons: ink, sitting on a thin outline that closes up when pressed. */
 .public :is(.join, .apply, .save) { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 2px var(--bg), 3px 4px 0 2px var(--accent); transition: transform 0.2s var(--glide), box-shadow 0.2s var(--glide); }
@@ -123,10 +111,6 @@ html { scroll-behavior: smooth; }
 .public .award-featured h2 { margin-bottom: 18px; line-height: 1.26; }
 .public .award { border-color: var(--line); }
 .public .award-image { border: 1px solid var(--line); box-shadow: var(--shadow-2); }
-.public .news-rule { border-bottom: 1px solid var(--line-strong); }
-.public .news-card { border-radius: 16px; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.3s var(--ease), transform 0.3s var(--ease); }
-.public .news-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent), var(--shadow-2); }
-.public .news-band { background: rgba(34, 34, 34, 0.9); }
 
 /* Closing panel: the logo turned inside out, off-white on ink. */
 .public :is(.contact-block, .creator-band) {
@@ -217,8 +201,6 @@ html { scroll-behavior: smooth; }
   .film-caption { left: 8px; right: 8px; bottom: 6px; padding: 30px 10px 8px; }
   .film-caption h3 { font-size: 13px; }
   .film-caption p { display: none; }
-  .film-card { width: min(350px, 100%); aspect-ratio: 350 / 612; padding: 9px; border: 1px solid var(--line-strong); background: var(--panel-strong); }
-  .film-card :is(button, .work-video) { overflow: hidden; border-radius: 10px; }
 }
 
 /* Reduced motion (also Windows with "Animation effects" off): nothing slides, draws or drifts; headings only fade in. */
@@ -228,5 +210,5 @@ html { scroll-behavior: smooth; }
   .public .hero-glow path { animation: none !important; stroke-dashoffset: 0; }
   .public .intro-band > :not(.hero-glow), .work .page-head { animation-duration: 0.9s !important; }
   .public :is(.award-featured, .brand-section, .contact-block, .about-group) { animation-duration: auto !important; }
-  .public :is(.news-card, .team-card, .film-card, .join, .apply, .save, .social-links a):hover { transform: none; }
+  .public :is(.team-card, .join, .apply, .save, .social-links a):hover, .film-list li:hover { transform: none; }
 }
