@@ -1274,8 +1274,6 @@ td { font-size: 14.5px; }
 .google-button { display: grid; gap: 8px; justify-items: start; min-height: 44px; }
 
 /* Ongoing campaigns: tall posters (components/CampaignPosters.js). */
-.home-campaigns { padding-top: 16px; padding-bottom: 56px; border-top: 1px solid var(--line); }
-.home-campaigns .brand-section-head { margin-top: 40px; }
 .poster-tabs { display: flex; justify-content: center; gap: 28px; margin: 0 0 28px; }
 .poster-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 2px 8px; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 .poster-tabs button.active { color: var(--text); border-bottom-color: var(--text); }

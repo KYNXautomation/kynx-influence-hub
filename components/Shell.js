@@ -80,7 +80,7 @@ export function Shell({ children }) {
     <StaffGate>
       <PublicFrame links={navFor(role)} actions={actions}>
         <main className="main">
-          <HeroGlow />
+          <HeroGlow paintings={false} />
           {role === "brands" ? <p className="tagline">Structured Influence. Scalable Impact.</p> : null}
           {allowed ? children : (
             <header className="page-head">

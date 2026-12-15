@@ -52,14 +52,29 @@
 @keyframes hero-rise { from { opacity: 0; transform: translateY(var(--rise, 22px)); } }
 
 /* The logo's repeated outlines (components/HeroGlow.js), faded out behind the text. */
-.hero-glow { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; pointer-events: none; mask-image: radial-gradient(ellipse 34% 46% at 50% 50%, transparent 55%, #000); -webkit-mask-image: radial-gradient(ellipse 34% 46% at 50% 50%, transparent 55%, #000); }
-.hero-glow svg { position: absolute; inset: -4%; width: 108%; height: 108%; animation: line-drift 16s 2.6s ease-in-out infinite alternate; }
+.hero-glow { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; pointer-events: none; }
+.hero-glow svg { mask-image: radial-gradient(ellipse 34% 46% at 50% 50%, transparent 55%, #000); -webkit-mask-image: radial-gradient(ellipse 34% 46% at 50% 50%, transparent 55%, #000); position: absolute; inset: -4%; width: 108%; height: 108%; animation: line-drift 16s 2.6s ease-in-out infinite alternate; }
 .hero-glow path {
   fill: none; stroke: var(--text); stroke-width: 1.6; opacity: 0.17; stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: line-draw 2.4s calc(var(--i) * 70ms) var(--glide) forwards;
 }
 @keyframes line-draw { to { stroke-dashoffset: 0; } }
 @keyframes line-drift { from { transform: translate(-1.5%, -1%); } to { transform: translate(1.5%, 1.5%); } }
+
+/* Paintings (components/Paintings.js): framed like the films, two on each side of the heading, floating slowly. */
+.paintings > div {
+  position: absolute; width: clamp(150px, 15vw, 240px); aspect-ratio: 4 / 5; overflow: hidden; border: 7px solid var(--panel-strong); border-radius: 12px;
+  outline: 1px solid var(--line-strong); background: var(--panel-strong); box-shadow: var(--shadow-2);
+  animation: painting-in 1s var(--glide) both, painting-float 9s 1s ease-in-out infinite alternate;
+}
+.paintings > :nth-child(1) { left: 3vw; top: 7%; --tilt: -3deg; }
+.paintings > :nth-child(2) { right: 3vw; bottom: 7%; --tilt: 3deg; animation-delay: 0.12s, 1.1s; }
+.paintings > :nth-child(3) { left: 14vw; bottom: 5%; width: clamp(100px, 9.5vw, 150px); --tilt: 4deg; animation-delay: 0.24s, 1.2s; animation-duration: 1s, 11s; }
+.paintings > :nth-child(4) { right: 5vw; top: 4%; width: clamp(100px, 9.5vw, 150px); --tilt: -4deg; animation-delay: 0.36s, 1.4s; animation-duration: 1s, 12s; }
+.paintings img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; opacity: 0; transition: opacity 1.6s ease; }
+.paintings img.on { opacity: 1; }
+@keyframes painting-in { from { opacity: 0; transform: translateY(26px) rotate(0deg); } to { transform: rotate(var(--tilt)); } }
+@keyframes painting-float { from { transform: rotate(var(--tilt)); } to { transform: translateY(-14px) rotate(calc(var(--tilt) * 0.3)); } }
 
 /* The three steps share one card. */
 .public :is(.intro-band, .marquee) + .step-grid { gap: 0; margin-top: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--panel); }
@@ -203,11 +218,22 @@ html { scroll-behavior: smooth; }
   .film-caption p { display: none; }
 }
 
+@media (max-width: 1100px) {
+  .public .intro-band { padding-top: calc(min(27vw, 200px) * 1.25 + 70px); }
+  .paintings > :nth-child(n) { top: 34px; right: auto; bottom: auto; width: min(27vw, 200px); border-width: 5px; }
+  .paintings > :nth-child(1) { left: calc(50% - min(27vw, 200px) * 1.6); }
+  .paintings > :nth-child(2) { left: calc(50% - min(27vw, 200px) * 0.5); }
+  .paintings > :nth-child(3) { left: calc(50% + min(27vw, 200px) * 0.6); }
+  .paintings > :nth-child(4) { display: none; }
+}
+
 /* Reduced motion (also Windows with "Animation effects" off): nothing slides, draws or drifts; headings only fade in. */
 @media (prefers-reduced-motion: reduce) {
   .public { --rise: 0px; }
   .public .hero-glow svg { animation: none !important; }
   .public .hero-glow path { animation: none !important; stroke-dashoffset: 0; }
+  .public .paintings > div { animation: none !important; transform: rotate(var(--tilt)); }
+  .public .paintings img { transition-duration: 1.6s !important; }
   .public .intro-band > :not(.hero-glow), .work .page-head { animation-duration: 0.9s !important; }
   .public :is(.award-featured, .brand-section, .contact-block, .about-group) { animation-duration: auto !important; }
   .public :is(.team-card, .join, .apply, .save, .social-links a):hover, .film-list li:hover { transform: none; }

@@ -1,11 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { AboutContact } from "../components/AboutContact";
 import { AboutSection } from "../components/AboutSection";
 import { Award } from "../components/Award";
 import { BrandLogos } from "../components/BrandLogos";
-import { CampaignPosters } from "../components/CampaignPosters";
 import { HowItWorks } from "../components/HowItWorks";
 import { PublicFooter } from "../components/PublicFooter";
 import { PublicFrame } from "../components/PublicFrame";
@@ -21,13 +19,6 @@ export default function HomePage() {
           <HowItWorks><ViralStage /></HowItWorks>
         </section>
         <BrandLogos />
-        <section className="landing home-campaigns">
-          <div className="brand-section-head">
-            <h2>Ongoing campaigns</h2>
-            <Link className="text-link" href="/open-campaigns">See all campaigns</Link>
-          </div>
-          <CampaignPosters limit={4} />
-        </section>
         <section className="landing home-part home-award" id="awards">
           {awards.map((award) => <Award key={award.id} award={award} featured />)}
         </section>
