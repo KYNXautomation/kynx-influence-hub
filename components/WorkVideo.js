@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-export function WorkVideo({ src, poster }) {
+export function WorkVideo({ src, poster, autoPlay = false }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -34,6 +34,7 @@ export function WorkVideo({ src, poster }) {
       className="work-video"
       poster={poster}
       controls
+      autoPlay={autoPlay}
       playsInline
       preload="none"
     />

@@ -8,8 +8,8 @@ const steps = [
   ["Create with clarity", "Follow draft feedback, brand approval, posting, and payment progress in one place."],
 ];
 
-// The campaign flow, shown on the How it works page and the home page.
-export function HowItWorks() {
+// The campaign flow, shown on the How it works page and the home page. Children go between the heading and the steps.
+export function HowItWorks({ children }) {
   return (
     <>
       <section className="intro-band">
@@ -24,6 +24,7 @@ export function HowItWorks() {
         <Link className="text-link" href="/for-brands">I am a brand</Link>
       </div>
     </section>
+      {children}
       <StepGrid steps={steps} />
     </>
   );

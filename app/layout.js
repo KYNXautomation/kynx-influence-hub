@@ -3,7 +3,7 @@ import { RoleProvider } from "../components/RoleProvider";
 import "./globals.css";
 import "./glow.css";
 
-// One family for the whole site, like ky-nx.com: thin for headings, regular for text.
+// One family for the whole site: heavy for headings, like the KYNX logo, regular for text.
 const montserrat = localFont({
   src: "../fonts/montserrat-var.woff2",
   variable: "--font-body",
@@ -19,7 +19,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark" className={montserrat.variable}>
+    <html lang="en" data-theme="light" className={montserrat.variable}>
       <body><RoleProvider>{children}</RoleProvider></body>
     </html>
   );

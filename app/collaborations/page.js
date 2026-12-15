@@ -5,7 +5,7 @@ import { PublicFrame } from "../../components/PublicFrame";
 import { PublicFooter } from "../../components/PublicFooter";
 import { useCollaborations } from "../../lib/collaborations";
 import { CollabGrid } from "../../components/CollabGrid";
-import { ViralStage } from "../../components/ViralStage";
+import { FilmGrid } from "../../components/FilmGrid";
 
 export default function CollaborationsPage() {
   const { items, ready } = useCollaborations();
@@ -28,12 +28,15 @@ export default function CollaborationsPage() {
           </div>
         </div>
         <p className="lede collab-lede">Brands we have worked with, the KYNX artists on each campaign, and what we made.</p>
-        {ready ? <CollabGrid items={shown} /> : null}
-        <section className="brand-section">
+        <section className="film-section">
           <div className="brand-section-head"><h2>Campaign films</h2></div>
+          {ready ? <FilmGrid items={shown} /> : null}
+        </section>
+        <section className="film-section">
+          <div className="brand-section-head"><h2>Case studies</h2></div>
+          {ready ? <CollabGrid items={shown} /> : null}
         </section>
       </main>
-      <ViralStage />
       <PublicFooter />
     </PublicFrame>
   );
