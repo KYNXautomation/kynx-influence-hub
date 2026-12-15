@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { basePath } from "../lib/paths";
 
 // One award: its photo beside the title, details and thank-you text.
@@ -12,7 +11,6 @@ export function Award({ award, featured = false }) {
         <p className="meta">{[award.from, award.place, award.date].join(" · ")}</p>
         <p className="award-body">{award.text}</p>
         <div className="button-row award-actions">
-          {featured ? <Link className="join" href="/awards">See our awards</Link> : null}
           <a className="ghost" href={award.link} target="_blank" rel="noreferrer">See the post on Instagram ↗</a>
         </div>
       </div>

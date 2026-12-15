@@ -95,7 +95,7 @@ export default function CollaborationsAdmin() {
   return (
     <Workspace active="/workspace/collaborations">
       <header className="page-head">
-        <p className="eyebrow">Admin · <Link className="text-link" href="/collaborations">See the public page</Link></p>
+        <p className="eyebrow">Admin · <Link className="text-link" href="/#our-works">See the public page</Link></p>
         <h1>Collaborations and case studies</h1>
         <p className="lede">Brand work shown on the public Collaborations page. Add results only when they are real and the brand allows it. Saved in this browser.</p>
       </header>

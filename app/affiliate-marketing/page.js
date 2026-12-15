@@ -23,7 +23,7 @@ export default function AffiliateMarketingPage() {
             <p className="lede">Creators earn a commission on every sale from their links, and brands pay for orders, not only for posts.</p>
           </div>
           <div className="intro-action">
-            <Link className="join" href="/contact">Talk to us →</Link>
+            <Link className="join" href="/#contact">Talk to us →</Link>
             <small>For brands and creators.</small>
           </div>
         </section>

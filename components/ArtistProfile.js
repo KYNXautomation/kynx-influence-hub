@@ -56,7 +56,7 @@ export function ArtistProfile({ id }) {
         <div className="ed-info">
           <h1 className="ed-name">{firstName}{rest.length ? <><br /><span>{rest.join(" ")}</span></> : null}</h1>
           <div className="ed-details">
-            <Link className="ed-cta" href="/contact" aria-label={`Work with ${creator.name}`}><Icon name="arrow" size={22} /></Link>
+            <Link className="ed-cta" href="/#contact" aria-label={`Work with ${creator.name}`}><Icon name="arrow" size={22} /></Link>
             {creator.bio ? <p className="ed-bio">{creator.bio}</p> : null}
           </div>
           <SocialLinks creator={creator} className="social-links ed-social" showAccount />

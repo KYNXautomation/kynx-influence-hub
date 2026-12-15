@@ -27,7 +27,7 @@ export default function ForBrandsPage() {
             <p className="lede">We match your brand with creators from nano to mega tier, run the campaign end to end, and show you what each post delivered.</p>
           </div>
           <div className="intro-action">
-            <Link className="join" href="/contact">Work with us →</Link>
+            <Link className="join" href="/#contact">Work with us →</Link>
             <small>Tell us about your brand and we will put a campaign plan together.</small>
           </div>
         </section>
@@ -35,7 +35,7 @@ export default function ForBrandsPage() {
         <section className="brand-section">
           <div className="brand-section-head">
             <h2>Our works and case studies</h2>
-            <Link className="text-link" href="/collaborations">See all our works</Link>
+            <Link className="text-link" href="/#our-works">See all our works</Link>
           </div>
           {ready ? <CollabGrid items={items.filter((item) => item.published)} /> : null}
         </section>

@@ -55,6 +55,8 @@ export function AboutContact({ about = true }) {
           <p className="contact-lines">
             <a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a>
             <a href="tel:+639761486539">{contactDetails.phone}</a>
+            <a href={contactDetails.instagram} target="_blank" rel="noreferrer">Instagram</a>
+            <a href={contactDetails.facebook} target="_blank" rel="noreferrer">Facebook</a>
           </p>
         </div>
         <form className="contact-form" onSubmit={submit}>

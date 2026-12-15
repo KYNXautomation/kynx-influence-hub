@@ -1,26 +1,40 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "../lib/googleAuth";
 import { roleById } from "../lib/roles";
 import { useRole } from "./RoleProvider";
 
-// A link is [href, label]; a dropdown is [label, [[href, label], ...]].
+// A link is [href, label]; a dropdown is [label, [[href, label], ...]]. "/#id" is a part of the home page.
 const publicLinks = [
-  ["/how-it-works", "How it works"],
+  ["/#how-it-works", "How it works"],
+  ["/#awards", "Awards"],
+  ["/#our-works", "Our works"],
+  ["/#news", "News"],
+  ["/#about", "About"],
+  ["/#contact", "Contact"],
   ["/for-creators", "Creators"],
   ["/for-brands", "Brands"],
   ["/artists", "Artists"],
   ["Services", [["/talent-management", "Talent Management"], ["/affiliate-marketing", "Affiliate Marketing"]]],
   ["/open-campaigns", "Campaigns"],
-  ["/awards", "Awards"],
-  ["/collaborations", "Our works"],
-  ["/news", "News"],
-  ["/about", "About"],
-  ["/contact", "Contact"],
 ];
+
+// The home page part now on screen, as "/#id", to light its link in the menu.
+function useHomePart(pathname) {
+  const [part, setPart] = useState("");
+  useEffect(() => {
+    setPart("");
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) setPart(`/#${entry.target.id}`);
+    }, { rootMargin: "-35% 0px -64% 0px" });
+    document.querySelectorAll(".home-part[id]").forEach((node) => seen.observe(node));
+    return () => seen.disconnect();
+  }, [pathname]);
+  return part;
+}
 
 // One log-in for everyone. Staff who sign in on a public page (here or in the chat) go straight to their work pages.
 function LogIn() {
@@ -40,7 +54,8 @@ function LogIn() {
 // The staff pages pass their own links and actions (components/Shell.js).
 export function PublicFrame({ children, gate = false, links = publicLinks, actions = null }) {
   const pathname = (usePathname() || "").replace(/\/$/, "");
-  const matches = (href) => pathname === href || pathname.startsWith(`${href}/`);
+  const part = useHomePart(pathname);
+  const matches = (href) => href === part || pathname === href || pathname.startsWith(`${href}/`);
   const hrefs = links.flatMap(([first, second]) => (Array.isArray(second) ? second.map(([href]) => href) : [first]));
   // A longer link that also matches wins, so /payments is not lit on /payments/sheet.
   const current = (href) => (matches(href) && !hrefs.some((other) => other.length > href.length && matches(other)) ? "page" : undefined);
