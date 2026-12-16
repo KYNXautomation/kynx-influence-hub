@@ -80,7 +80,7 @@ export function BrandMarketing({ page }) {
         <section className="panel">
           <h2>Kynx Influence Hub</h2>
           <p className="meta"><a className="text-link" href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a></p>
-          <p className="meta"><a className="text-link" href="tel:+639761486539">{contactDetails.phone}</a></p>
+          <p className="meta"><a className="text-link" href={`tel:${contactDetails.phone.replaceAll(" ", "")}`}>{contactDetails.phone}</a></p>
           <div className="button-row" style={{ justifyContent: "flex-start", marginTop: 16 }}>
             <a className="ghost" href={contactDetails.instagram} target="_blank" rel="noreferrer">Instagram</a>
             <a className="ghost" href={contactDetails.facebook} target="_blank" rel="noreferrer">Facebook</a>

@@ -54,7 +54,7 @@ export function AboutContact({ about = true }) {
           <p>Interested in working together? Fill out some info and we will be in touch shortly. We can’t wait to hear from you!</p>
           <p className="contact-lines">
             <a href={`mailto:${contactDetails.email}`}>{contactDetails.email}</a>
-            <a href="tel:+639761486539">{contactDetails.phone}</a>
+            <a href={`tel:${contactDetails.phone.replaceAll(" ", "")}`}>{contactDetails.phone}</a>
             <a href={contactDetails.instagram} target="_blank" rel="noreferrer">Instagram</a>
             <a href={contactDetails.facebook} target="_blank" rel="noreferrer">Facebook</a>
           </p>
