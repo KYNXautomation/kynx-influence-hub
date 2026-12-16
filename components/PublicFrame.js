@@ -8,13 +8,14 @@ import { roleById } from "../lib/roles";
 import { useRole } from "./RoleProvider";
 
 // A link is [href, label]; a dropdown is [label, [[href, label], ...]]. "/#id" is a part of the home page.
-// Off the menu for now, pages kept: /affiliate-marketing and /open-campaigns.
+// /affiliate-marketing leads to How it works for now. /open-campaigns is off the menu for now, page kept.
 const publicLinks = [
   ["/#how-it-works", "How it works"],
   ["/#awards", "Awards"],
   ["/#about", "About"],
   ["/#contact", "Contact"],
-  ["Artists", [["/artists", "Our artists"], ["/talent-management", "Apply as an exclusive creator"]]],
+  ["/artists", "Artists"],
+  ["Services", [["/artists/#talent-management", "Talent Management"], ["/affiliate-marketing", "Affiliate Marketing"]]],
 ];
 
 // The home page part now on screen, as "/#id", to light its link in the menu.
@@ -62,10 +63,10 @@ export function PublicFrame({ children, gate = false, links = publicLinks, actio
         {gate ? null : (
           <nav className="public-nav" aria-label="Main">
             {links.map(([first, second]) => Array.isArray(second) ? (
-              // Keyed by the page, so the dropdown closes after picking one of its links.
+              // Keyed by the page, so the dropdown closes after picking one of its links; the click closes it for a link within the same page.
               <details key={`${first}-${pathname}`} className="nav-drop">
                 <summary aria-current={second.some(([href]) => current(href)) ? "page" : undefined}>{first}</summary>
-                <div className="nav-drop-menu">
+                <div className="nav-drop-menu" onClick={(event) => { event.currentTarget.parentNode.open = false; }}>
                   {second.map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}
                 </div>
               </details>

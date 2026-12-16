@@ -2,6 +2,7 @@
 
 import { PublicFrame } from "../../components/PublicFrame";
 import { BrandArtists } from "../../components/BrandArtists";
+import { TalentManagement } from "../../components/TalentManagement";
 import { PublicFooter } from "../../components/PublicFooter";
 
 export default function ArtistsPage() {
@@ -14,6 +15,7 @@ export default function ArtistsPage() {
         </header>
         <BrandArtists />
       </section>
+      <TalentManagement />
       <PublicFooter />
     </PublicFrame>
   );

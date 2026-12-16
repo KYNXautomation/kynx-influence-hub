@@ -18,7 +18,7 @@ export function CampaignPosters() {
   const shown = campaigns.filter((item) => platform === "All" || item.platforms.includes(platform));
 
   if (state === "loading") return <p className="meta">Loading campaigns…</p>;
-  if (state === "error" || campaigns.length === 0) return <p className="empty">No open campaigns right now. Check back soon, or <Link className="text-link" href="/talent-management">apply to join KYNX</Link>.</p>;
+  if (state === "error" || campaigns.length === 0) return <p className="empty">No open campaigns right now. Check back soon, or <Link className="text-link" href="/artists/#apply">apply to join KYNX</Link>.</p>;
 
   return (
     <div className="posters">

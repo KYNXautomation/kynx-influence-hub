@@ -71,7 +71,7 @@
 
 /* Home is one page: the menu links scroll to its parts and stop below the sticky menu. */
 html { scroll-behavior: smooth; }
-.home-part { scroll-margin-top: 124px; }
+.home-part { scroll-margin-top: 150px; }
 .brand-logos { padding: 52px 24px 56px; border-block: 1px solid var(--line-strong); background: #ffffff; text-align: center; }
 .brand-logos h2 { margin: 0 0 34px; font-size: 18px; letter-spacing: -0.01em; }
 .brand-logos ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; max-width: 1000px; margin: 0 auto; padding: 0; list-style: none; }
