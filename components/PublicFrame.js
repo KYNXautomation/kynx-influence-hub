@@ -8,16 +8,13 @@ import { roleById } from "../lib/roles";
 import { useRole } from "./RoleProvider";
 
 // A link is [href, label]; a dropdown is [label, [[href, label], ...]]. "/#id" is a part of the home page.
+// Off the menu for now, pages kept: /affiliate-marketing and /open-campaigns.
 const publicLinks = [
   ["/#how-it-works", "How it works"],
   ["/#awards", "Awards"],
   ["/#about", "About"],
   ["/#contact", "Contact"],
-  ["/for-creators", "Creators"],
-  ["/for-brands", "Brands"],
-  ["/artists", "Artists"],
-  ["Services", [["/talent-management", "Talent Management"], ["/affiliate-marketing", "Affiliate Marketing"]]],
-  ["/open-campaigns", "Campaigns"],
+  ["Artists", [["/artists", "Our artists"], ["/talent-management", "Apply as an exclusive creator"]]],
 ];
 
 // The home page part now on screen, as "/#id", to light its link in the menu.

@@ -16,7 +16,8 @@ export default function HomePage() {
     <PublicFrame>
       <main>
         <section className="landing home-part home-how" id="how-it-works">
-          <HowItWorks><ViralStage /></HowItWorks>
+          <HowItWorks />
+          <ViralStage />
         </section>
         <BrandLogos />
         <section className="landing home-part home-award" id="awards">

@@ -3,28 +3,26 @@ import { HeroGlow } from "./HeroGlow";
 import { StepGrid } from "./PublicFooter";
 
 const steps = [
-  ["Find the right fit", "We share campaign opportunities and invite creators whose content fits the brief."],
-  ["Agree on the work", "Review the deliverables, fee, timeline, and agreement before confirming."],
-  ["Create with clarity", "Follow draft feedback, brand approval, posting, and payment progress in one place."],
+  ["Share your goal", "Tell us what you want to grow: sales, sign-ups, installs, or awareness for a launch."],
+  ["We pick the creators", "We shortlist creators from nano to mega tier, agree the terms, and brief them."],
+  ["Track every post", "Approve drafts, watch posts go live, and see the views each one delivered."],
 ];
 
-// The campaign flow, shown on the How it works page and the home page. Children go between the heading and the steps.
-export function HowItWorks({ children }) {
+// The top of the home page: the headline and the three campaign steps.
+export function HowItWorks() {
   return (
     <>
       <section className="intro-band">
-      <HeroGlow />
-      <div>
-        <p className="eyebrow">A clearer campaign flow</p>
-        <h2>From first hello<br /><em>to final post.</em></h2>
-        <p className="lede">Creators know what to expect. Brands know what is moving.</p>
-      </div>
-      <div className="intro-action">
-        <Link className="join" href="/for-creators">I am a creator →</Link>
-        <Link className="text-link" href="/for-brands">I am a brand</Link>
-      </div>
-    </section>
-      {children}
+        <HeroGlow />
+        <div>
+          <h2>Find the right creators.<br />Agree on the plan.<br /><em>Grow with every post.</em></h2>
+          <p className="lede">We match your brand with creators from nano to mega tier, run the campaign end to end, and show you what each post delivered.</p>
+        </div>
+        <div className="intro-action">
+          <Link className="join" href="/#contact">Work with us →</Link>
+          <small>Tell us about your brand and we will put a campaign plan together.</small>
+        </div>
+      </section>
       <StepGrid steps={steps} />
     </>
   );

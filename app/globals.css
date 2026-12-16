@@ -1215,7 +1215,7 @@ td { font-size: 14.5px; }
 .nav-drop summary::after { content: " ▾"; font-size: 11px; }
 .nav-drop summary:hover, .nav-drop summary[aria-current="page"], .nav-drop[open] summary { color: var(--text); }
 .nav-drop-menu { position: absolute; z-index: 30; top: calc(100% + 12px); left: -14px; display: grid; gap: 4px; min-width: 200px; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12); }
-.nav-drop-menu a { padding: 8px 10px; border-radius: 8px; }
+.nav-drop-menu a { padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
 .nav-drop-menu a::after { display: none; }
 .nav-drop-menu a:hover, .nav-drop-menu a[aria-current="page"] { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--text); }
 
